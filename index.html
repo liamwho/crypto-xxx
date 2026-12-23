@@ -58,7 +58,6 @@
     body {
       margin: 0;
       padding: 0;
-      padding-top: env(safe-area-inset-top);
       padding-bottom: calc(8.5rem + env(safe-area-inset-bottom));
       background-color: var(--background);
       color: var(--foreground);
@@ -70,6 +69,21 @@
     }
     @keyframes spin { to { transform: rotate(360deg); } }
     .rx-dock-safe { bottom: calc(0.9rem + env(safe-area-inset-bottom)); }
+    .rx-pinned-header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 45;
+      padding-top: env(safe-area-inset-top);
+      background-color: color-mix(in srgb, var(--background) 86%, transparent);
+      border-bottom: 1px solid color-mix(in srgb, var(--foreground) 9%, transparent);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+    }
+    .rx-app-offset {
+      padding-top: calc(4.35rem + env(safe-area-inset-top));
+    }
     body.privacy-masked .mask-val { filter: blur(7px); user-select: none; }
     .num { font-variant-numeric: tabular-nums; }
     .rx-ambient {
@@ -240,17 +254,16 @@
   </style>
 </head>
 <body class="rx-ambient min-h-screen pb-36">
-  <div id="app" class="max-w-6xl mx-auto px-3 sm:px-5 pt-3 sm:pt-5 space-y-3.5">
-
-    <!-- REVOLUT X FLOATING TOP HEADER BAR -->
-    <header class="sticky top-2.5 z-30 flex items-center gap-2.5 max-w-6xl mx-auto">
+  <!-- ALWAYS-VISIBLE PINNED REVOLUT X TOP HEADER BAR -->
+  <header id="rx-pinned-header" class="rx-pinned-header">
+    <div class="max-w-6xl mx-auto px-3 sm:px-5 py-2.5 flex items-center gap-2 sm:gap-2.5">
       <button id="btn-avatar-menu" type="button" class="rx-glass-btn w-10 h-10 rounded-full flex items-center justify-center text-xs font-bold tracking-tight shrink-0" title="Private Vault, Backup &amp; PIN Lock">
         LW
       </button>
 
       <div class="relative flex-1 min-w-0">
         <svg class="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--muted-foreground)] pointer-events-none" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-        <input id="rx-search" type="search" placeholder="Search coins, tickers, sectors (e.g. Solana, AI)..." class="rx-glass w-full rounded-full pl-10 pr-4 py-2.5 text-sm text-[var(--foreground)] placeholder:text-[var(--muted-foreground)] outline-none focus:border-[var(--primary)]" />
+        <input id="rx-search" type="search" placeholder="Search coins, tickers, sectors..." class="rx-glass w-full rounded-full pl-10 pr-4 py-2.5 text-sm text-[var(--foreground)] placeholder:text-[var(--muted-foreground)] outline-none focus:border-[var(--primary)]" />
       </div>
 
       <button id="btn-theme-toggle" type="button" class="rx-glass-btn w-10 h-10 rounded-full flex items-center justify-center shrink-0" title="Toggle Dark / Light Theme" aria-label="Toggle Theme">
@@ -271,7 +284,10 @@
         </svg>
         <span id="bell-dot" class="hidden absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full text-[11px] font-bold flex items-center justify-center num" style="background-color: var(--warning); color: var(--background);">0</span>
       </button>
-    </header>
+    </div>
+  </header>
+
+  <div id="app" class="rx-app-offset max-w-6xl mx-auto px-3 sm:px-5 space-y-3.5">
 
     <!-- TRIGGERED REMINDERS BANNER (Visible when any BTC, ETH, 3x, 10x, or custom alert triggers) -->
     <section id="triggered-banner" class="hidden rx-banner-hit rounded-[22px] p-3.5 sm:p-4 space-y-2.5" aria-live="polite">
@@ -417,7 +433,7 @@
       </div>
 
       <!-- Right Column (Desktop Persistent Revolut X Asset Detail Sheet) -->
-      <aside id="desktop-detail-pane" class="hidden lg:block lg:col-span-6 xl:col-span-7 lg:sticky lg:top-16 space-y-4 min-w-0">
+      <aside id="desktop-detail-pane" class="hidden lg:block lg:col-span-6 xl:col-span-7 lg:sticky lg:top-20 space-y-4 min-w-0">
         <div id="desktop-detail-content" class="rx-sheet p-5 sm:p-6 space-y-5"></div>
       </aside>
     </main>
@@ -880,7 +896,7 @@
   </div>
 
   <!-- Toast Container -->
-  <div id="toast-container" class="fixed top-16 right-4 z-50 flex flex-col gap-2 max-w-sm w-[calc(100vw-2rem)] pointer-events-none"></div>
+  <div id="toast-container" class="fixed top-20 right-4 z-50 flex flex-col gap-2 max-w-sm w-[calc(100vw-2rem)] pointer-events-none"></div>
 
   <script>
     (function () {
