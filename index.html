@@ -835,6 +835,31 @@
     </div>
   </div>
 
+  <!-- MODAL: PASTE PORTFOLIO JSON (Mobile-safe textarea — zero prompt() truncation!) -->
+  <div id="modal-paste-json" class="hidden fixed inset-0 z-[60] modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="modal-paste-title">
+    <div class="rx-sheet w-full sm:max-w-lg rounded-b-none sm:rounded-[26px] max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-[color-mix(in_srgb,var(--foreground)_8%,transparent)]">
+        <h2 id="modal-paste-title" class="text-base font-bold">Paste Portfolio Backup JSON</h2>
+        <button id="btn-close-paste" type="button" class="rx-btn-soft w-8 h-8 rounded-full flex items-center justify-center" aria-label="Close">✕</button>
+      </div>
+      <div class="p-5 space-y-3.5">
+        <div class="flex items-center justify-between gap-2">
+          <p class="text-xs text-[var(--muted-foreground)]">Paste your backup JSON below — saves privately on this phone.</p>
+          <button id="btn-clipboard-paste" type="button" class="rx-btn-soft rounded-full px-3 py-1.5 text-xs font-semibold shrink-0">Paste Clipboard</button>
+        </div>
+        <textarea id="textarea-paste-json" rows="7" spellcheck="false" autocomplete="off" placeholder='Paste full my-revolutx-portfolio.json or compact {"v":2,"c":[...]} here...' class="rx-input w-full rounded-2xl p-3 text-xs font-mono leading-relaxed"></textarea>
+        <div id="paste-json-status" class="text-xs text-[var(--muted-foreground)] min-h-[18px]">Waiting for JSON...</div>
+        <div class="flex items-center justify-between gap-2 pt-1">
+          <button id="btn-clear-paste" type="button" class="text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)]">Clear</button>
+          <div class="flex items-center gap-2">
+            <button id="btn-cancel-paste" type="button" class="rx-btn-soft rounded-full px-4 py-2 text-xs font-medium">Cancel</button>
+            <button id="btn-confirm-paste" type="button" class="rx-btn-primary rounded-full px-5 py-2 text-xs">Save &amp; Load Portfolio</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- FULLSCREEN DEVICE PIN LOCK OVERLAY -->
   <div id="pin-lock-screen" class="hidden fixed inset-0 z-[70] flex items-center justify-center p-5" style="background-color: var(--background);">
     <div class="rx-sheet w-full max-w-xs p-6 space-y-5 text-center">
@@ -3246,34 +3271,116 @@
         input.click();
       }
 
-      function importPortfolioJsonText(text) {
+      function parsePortfolioBackup(rawText) {
+        if (!rawText || typeof rawText !== 'string') return { error: 'Paste your JSON backup first.' };
+        let clean = rawText
+          .replace(/^\uFEFF/, '')
+          .replace(/[\u201C\u201D]/g, '"')
+          .replace(/[\u2018\u2019]/g, "'")
+          .trim();
+        clean = clean.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
+        const firstBrace = clean.indexOf('{');
+        const lastBrace = clean.lastIndexOf('}');
+        if (firstBrace === -1 || lastBrace === -1 || lastBrace <= firstBrace) {
+          return { error: 'Incomplete JSON — missing opening "{" or closing "}". Make sure you copied the entire text.' };
+        }
+        clean = clean.slice(firstBrace, lastBrace + 1);
+
+        let parsed;
         try {
-          const parsed = JSON.parse(text);
-          if (!parsed || !Array.isArray(parsed.holdings) || parsed.holdings.length === 0) {
-            showToast('Invalid File', 'Please provide a valid Revolut X portfolio JSON backup.', 'warn');
-            return false;
-          }
-          const builtAlerts = Array.isArray(parsed.alerts) && parsed.alerts.length > 0
-            ? parsed.alerts
-            : parsed.holdings.flatMap((h) => [
-                { id: `sys-${h.id}-3x`, coinId: h.id, kind: '3x', mode: 'multiplier', direction: 'above', value: 3, note: `Remind me when ${h.symbol} hits 3x cost price`, active: true, acknowledged: false, createdAt: Date.now() },
-                { id: `sys-${h.id}-10x`, coinId: h.id, kind: '10x', mode: 'multiplier', direction: 'above', value: 10, note: `Remind me when ${h.symbol} hits 10x cost price`, active: true, acknowledged: false, createdAt: Date.now() }
-              ]);
-          state = {
-            holdings: parsed.holdings,
+          parsed = JSON.parse(clean);
+        } catch (err) {
+          return { error: `JSON syntax error (${err.message}). Make sure the full text was copied.` };
+        }
+
+        let holdings = null;
+        if (parsed && parsed.v === 2 && Array.isArray(parsed.c) && parsed.c.length > 0) {
+          holdings = parsed.c.map((row, idx) => ({
+            id: String(row[0]).toUpperCase(),
+            cgId: String(row[1] || '').toLowerCase(),
+            name: String(row[2] || row[0]),
+            symbol: String(row[3] || row[0]).toUpperCase(),
+            qty: Number(row[4]),
+            costPrice: Number(row[5]),
+            currentPrice: Number(row[6] || row[5]),
+            change24h: null,
+            isCustom: false,
+            colorVar: `--chart-${(idx % 6) + 1}`
+          })).filter((h) => h.id && isFinite(h.qty) && h.qty >= 0 && isFinite(h.costPrice) && h.costPrice >= 0);
+        } else if (parsed && Array.isArray(parsed.holdings) && parsed.holdings.length > 0) {
+          holdings = parsed.holdings;
+        }
+
+        if (!holdings || holdings.length === 0) {
+          return { error: 'No valid coin holdings found in that JSON.' };
+        }
+
+        const builtAlerts = Array.isArray(parsed.alerts) && parsed.alerts.length > 0
+          ? parsed.alerts
+          : holdings.flatMap((h) => [
+              { id: `sys-${h.id}-3x`, coinId: h.id, kind: '3x', mode: 'multiplier', direction: 'above', value: 3, note: `Remind me when ${h.symbol} hits 3x cost price`, active: true, acknowledged: false, createdAt: Date.now() },
+              { id: `sys-${h.id}-10x`, coinId: h.id, kind: '10x', mode: 'multiplier', direction: 'above', value: 10, note: `Remind me when ${h.symbol} hits 10x cost price`, active: true, acknowledged: false, createdAt: Date.now() }
+            ]);
+
+        return {
+          ok: true,
+          state: {
+            holdings,
             alerts: builtAlerts,
             customIntel: parsed.customIntel || {},
             soundEnabled: parsed.soundEnabled !== false,
             theme: parsed.theme === 'light' ? 'light' : 'dark'
-          };
-          selectedCoinId = getSortedComputedHoldings()[0]?.id || 'MKT:BTC';
-          saveState(); applyTheme(); closeVaultModal(); renderAll(false);
-          syncLivePrices(true);
-          showToast('Portfolio Imported', `Loaded ${state.holdings.length} holdings privately on this device.`, 'up');
-          return true;
-        } catch (err) {
-          showToast('Import Failed', 'Could not parse that JSON backup.', 'warn');
-          return false;
+          }
+        };
+      }
+
+      function importPortfolioJsonText(text) {
+        const res = parsePortfolioBackup(text);
+        if (!res.ok) {
+          showToast('Import Failed', res.error, 'warn');
+          return res;
+        }
+        state = res.state;
+        selectedCoinId = getSortedComputedHoldings()[0]?.id || 'MKT:BTC';
+        saveState();
+        applyTheme();
+        closeVaultModal();
+        closePasteModal();
+        switchNav('home');
+        renderAll(false);
+        syncLivePrices(true);
+        showToast('Portfolio Loaded', `Saved ${state.holdings.length} coins & ${state.alerts.length} alerts privately on this phone.`, 'up');
+        return res;
+      }
+
+      function openPasteModal() {
+        closeVaultModal();
+        const ta = document.getElementById('textarea-paste-json');
+        const st = document.getElementById('paste-json-status');
+        ta.value = '';
+        st.textContent = 'Tap "Paste Clipboard" or long-press inside the box to paste.';
+        st.style.color = 'var(--muted-foreground)';
+        document.getElementById('modal-paste-json').classList.remove('hidden');
+        setTimeout(() => ta.focus(), 60);
+      }
+      function closePasteModal() {
+        document.getElementById('modal-paste-json').classList.add('hidden');
+      }
+      function previewPasteValidation() {
+        const raw = document.getElementById('textarea-paste-json').value.trim();
+        const st = document.getElementById('paste-json-status');
+        if (!raw) {
+          st.textContent = 'Waiting for JSON...';
+          st.style.color = 'var(--muted-foreground)';
+          return;
+        }
+        const check = parsePortfolioBackup(raw);
+        if (check.ok) {
+          st.textContent = `✓ Valid backup: ${check.state.holdings.length} coins & ${check.state.alerts.length} alerts ready to load!`;
+          st.style.color = 'var(--success)';
+        } else {
+          st.textContent = `✕ ${check.error}`;
+          st.style.color = 'var(--error)';
         }
       }
 
@@ -3283,17 +3390,47 @@
         const text = await file.text();
         importPortfolioJsonText(text);
       });
-      const promptPasteJson = () => {
-        const raw = prompt('Paste the contents of my-revolutx-portfolio.json:');
-        if (raw && raw.trim()) importPortfolioJsonText(raw.trim());
-      };
-      document.getElementById('btn-vault-paste-json').addEventListener('click', promptPasteJson);
-      document.getElementById('btn-empty-paste').addEventListener('click', promptPasteJson);
+      document.getElementById('btn-vault-paste-json').addEventListener('click', openPasteModal);
+      document.getElementById('btn-empty-paste').addEventListener('click', openPasteModal);
+      document.getElementById('btn-close-paste').addEventListener('click', closePasteModal);
+      document.getElementById('btn-cancel-paste').addEventListener('click', closePasteModal);
+      document.getElementById('modal-paste-json').addEventListener('click', (e) => { if (e.target.id === 'modal-paste-json') closePasteModal(); });
+      document.getElementById('textarea-paste-json').addEventListener('input', previewPasteValidation);
+      document.getElementById('btn-clear-paste').addEventListener('click', () => {
+        document.getElementById('textarea-paste-json').value = '';
+        previewPasteValidation();
+      });
+      document.getElementById('btn-clipboard-paste').addEventListener('click', async () => {
+        try {
+          if (!navigator.clipboard || !navigator.clipboard.readText) {
+            showToast('Manual Paste', 'Long-press inside the box and tap Paste.', 'pri');
+            return;
+          }
+          const txt = await navigator.clipboard.readText();
+          if (txt) {
+            document.getElementById('textarea-paste-json').value = txt;
+            previewPasteValidation();
+          } else {
+            showToast('Clipboard Empty', 'Copy your portfolio JSON first, then tap Paste Clipboard.', 'warn');
+          }
+        } catch (_) {
+          showToast('Manual Paste', 'Long-press inside the box and tap Paste.', 'pri');
+        }
+      });
+      document.getElementById('btn-confirm-paste').addEventListener('click', () => {
+        const raw = document.getElementById('textarea-paste-json').value.trim();
+        const res = importPortfolioJsonText(raw);
+        if (!res.ok) {
+          const st = document.getElementById('paste-json-status');
+          st.textContent = `✕ ${res.error}`;
+          st.style.color = 'var(--error)';
+        }
+      });
 
       document.getElementById('btn-avatar-menu').addEventListener('click', openVaultModal);
       document.getElementById('btn-close-vault').addEventListener('click', closeVaultModal);
       document.getElementById('btn-vault-done').addEventListener('click', closeVaultModal);
-      document.getElementById('modal-vault').addEventListener('click', (e) => { if (e.target.id === 'modal-vault') closeVaultModal(); });
+      document.getElementById('modal-vault').addEventListener('click', (e) => { if (e.target.id === 'modal-vault') closeVaultModal(); closePasteModal(); });
       document.getElementById('btn-vault-import-json').addEventListener('click', triggerImportJson);
       document.getElementById('btn-empty-import').addEventListener('click', triggerImportJson);
       document.getElementById('btn-empty-add').addEventListener('click', openAddCoinModal);
