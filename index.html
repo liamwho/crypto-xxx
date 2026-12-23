@@ -273,10 +273,10 @@
       </button>
     </header>
 
-    <!-- SINGLE DEDICATED BITCOIN BANNER & SINGLE DEDICATED ETHEREUM BANNER -->
-    <section class="grid grid-cols-1 md:grid-cols-2 gap-2.5" aria-label="Bitcoin and Ethereum Live Alert Banners">
-      <div id="banner-btc" class="rx-banner-card px-4 py-3 flex flex-col gap-2"></div>
-      <div id="banner-eth" class="rx-banner-card px-4 py-3 flex flex-col gap-2"></div>
+    <!-- 50% LEFT BITCOIN & 50% RIGHT ETHEREUM LIVE MINI-CHART BANNERS -->
+    <section class="grid grid-cols-2 gap-2 sm:gap-3" aria-label="Bitcoin and Ethereum Live Mini-Chart Banners">
+      <div id="banner-btc" class="rx-banner-card p-3 sm:p-3.5 flex flex-col justify-between gap-2 min-w-0"></div>
+      <div id="banner-eth" class="rx-banner-card p-3 sm:p-3.5 flex flex-col justify-between gap-2 min-w-0"></div>
     </section>
 
     <!-- TRIGGERED REMINDERS BANNER (Visible when any BTC, ETH, 3x, 10x, or custom alert triggers) -->
@@ -1640,7 +1640,75 @@
         renderIntelDirectory(sortedHoldings, rankMap);
       }
 
-      // ONE CLEAN BANNER FOR BITCOIN & ONE CLEAN BANNER FOR ETHEREUM (Click banner for live 30m–1W chart)
+      // Live 24h mini sparkline store for the 50/50 Bitcoin & Ethereum cards
+      const miniSparkStore = { BTC: { pts: [], fetchedAt: 0 }, ETH: { pts: [], fetchedAt: 0 } };
+      let miniSparkLoading = false;
+
+      async function refreshBtcEthMiniCharts(force = false) {
+        if (miniSparkLoading) return;
+        const now = Date.now();
+        const needsBtc = force || !miniSparkStore.BTC.pts.length || (now - miniSparkStore.BTC.fetchedAt) > 120_000;
+        const needsEth = force || !miniSparkStore.ETH.pts.length || (now - miniSparkStore.ETH.fetchedAt) > 120_000;
+        if (!needsBtc && !needsEth) return;
+        miniSparkLoading = true;
+        try {
+          await Promise.all([
+            needsBtc ? fetchDirectOhlcSeries('bitcoin', 'BTC', '1d').then((d) => {
+              if (d && Array.isArray(d.candles) && d.candles.length >= 2) {
+                miniSparkStore.BTC = { pts: d.candles.slice(-48).map((k) => k.c), fetchedAt: Date.now() };
+              }
+            }).catch(() => {}) : Promise.resolve(),
+            needsEth ? fetchDirectOhlcSeries('ethereum', 'ETH', '1d').then((d) => {
+              if (d && Array.isArray(d.candles) && d.candles.length >= 2) {
+                miniSparkStore.ETH = { pts: d.candles.slice(-48).map((k) => k.c), fetchedAt: Date.now() };
+              }
+            }).catch(() => {}) : Promise.resolve()
+          ]);
+          const hMap = {};
+          state.holdings.forEach((h) => { hMap[h.id] = computeHolding(h); });
+          renderBtcEthBanners(state.alerts.map((a) => evaluateAlert(a, hMap)).filter(Boolean));
+        } finally {
+          miniSparkLoading = false;
+        }
+      }
+
+      function renderMiniSparklineSvg(sym, pts, isUp) {
+        if (!Array.isArray(pts) || pts.length < 2) {
+          return `<div class="w-full h-11 rounded-lg flex items-center justify-center text-[11px] text-[var(--muted-foreground)]" style="background-color:color-mix(in srgb,var(--foreground) 3%,transparent);">Loading 24h...</div>`;
+        }
+        const W = 160, H = 44, padT = 4, padB = 4;
+        let min = Infinity, max = -Infinity;
+        pts.forEach((v) => { if (v < min) min = v; if (v > max) max = v; });
+        const span = max - min || Math.max(max * 0.01, 1e-8);
+        const coords = pts.map((v, i) => {
+          const x = ((i / (pts.length - 1)) * (W - 4) + 1).toFixed(1);
+          const y = (padT + (H - padT - padB) * (1 - (v - min) / span)).toFixed(1);
+          return [x, y];
+        });
+        const poly = coords.map((c) => `${c[0]},${c[1]}`).join(' ');
+        const area = `M${coords[0][0]},${coords[0][1]} ` + coords.slice(1).map((c) => `L${c[0]},${c[1]}`).join(' ') + ` L${coords[coords.length - 1][0]},${H} L${coords[0][0]},${H} Z`;
+        const openY = coords[0][1];
+        const last = coords[coords.length - 1];
+        const stroke = isUp ? '#22c55e' : '#f43f5e';
+        const gid = `mini-grad-${sym}`;
+        return `
+          <div class="w-full h-11 rounded-lg overflow-hidden">
+            <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" class="w-full h-full block">
+              <defs>
+                <linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="${stroke}" stop-opacity="0.30" />
+                  <stop offset="100%" stop-color="${stroke}" stop-opacity="0" />
+                </linearGradient>
+              </defs>
+              <line x1="0" y1="${openY}" x2="${W}" y2="${openY}" stroke="currentColor" stroke-opacity="0.16" stroke-dasharray="2.5 3" stroke-width="1" />
+              <path d="${area}" fill="url(#${gid})" />
+              <polyline points="${poly}" fill="none" stroke="${stroke}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              <circle cx="${last[0]}" cy="${last[1]}" r="2.6" fill="${stroke}" />
+            </svg>
+          </div>`;
+      }
+
+      // 50% LEFT BITCOIN & 50% RIGHT ETHEREUM SIDE-BY-SIDE CARDS WITH LIVE 24H MINI CHARTS
       function renderBtcEthBanners(evaluatedAlerts) {
         const mktAlerts = evaluatedAlerts.filter((a) => a.isMarketWatch);
 
@@ -1648,47 +1716,61 @@
           const m = liveBanners[sym];
           const el = document.getElementById(sym === 'BTC' ? 'banner-btc' : 'banner-eth');
           const alerts = mktAlerts.filter((a) => a.coinId === sym);
-          const chg = m.change24h;
+          const sparkPts = miniSparkStore[sym] ? miniSparkStore[sym].pts : [];
+          // Sync last sparkline point with live price
+          const livePts = (sparkPts.length >= 2 && m.currentPrice)
+            ? [...sparkPts.slice(0, -1), m.currentPrice]
+            : sparkPts;
+          const chg = (m.change24h !== null && isFinite(m.change24h))
+            ? m.change24h
+            : (livePts.length >= 2 && livePts[0] > 0 ? ((livePts[livePts.length - 1] - livePts[0]) / livePts[0]) * 100 : null);
+          const isUp = chg !== null ? chg >= 0 : true;
           const isSel = selectedCoinId === `MKT:${sym}`;
-          const chgBadge = chg !== null && isFinite(chg)
-            ? `<span class="num text-[11px] font-semibold px-2 py-0.5 rounded-full ${chg >= 0 ? 'badge-up' : 'badge-down'}">${fmtRxPct(chg)} 24h</span>`
-            : `<span class="text-[11px] px-2 py-0.5 rounded-full badge-muted">Live</span>`;
+          const compactPct = chg !== null && isFinite(chg)
+            ? `<span class="num text-[11px] font-semibold px-1.5 py-0.5 rounded-full ${isUp ? 'badge-up' : 'badge-down'}">${chg >= 0 ? '▲' : '▼'} ${Math.abs(chg).toFixed(1)}%</span>`
+            : `<span class="text-[11px] px-1.5 py-0.5 rounded-full badge-muted">Live</span>`;
+
+          const priceDisplay = m.currentPrice !== null
+            ? (m.currentPrice >= 10000
+                ? '$' + Math.round(m.currentPrice).toLocaleString('en-US')
+                : fmtPrice(m.currentPrice))
+            : 'Loading...';
 
           el.setAttribute('data-select-coin', `MKT:${sym}`);
           el.classList.add('cursor-pointer', 'transition-colors');
           el.style.borderColor = isSel ? 'var(--primary)' : '';
 
           el.innerHTML = `
-            <div class="flex items-center justify-between gap-3">
-              <div class="flex items-center gap-2.5 min-w-0">
-                ${renderCoinBadge(sym, 'w-9 h-9')}
+            <div class="flex items-center justify-between gap-1.5">
+              <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
+                ${renderCoinBadge(sym, 'w-7 h-7 sm:w-8 sm:h-8')}
                 <div class="min-w-0">
-                  <div class="flex items-center gap-1.5 flex-wrap">
-                    <span class="font-bold text-sm">${escapeHtml(m.name)}</span>
-                    <span class="text-xs text-[var(--muted-foreground)]">${sym}</span>
-                    ${chgBadge}
-                  </div>
-                  <div class="flex items-center gap-2 text-[11px] text-[var(--muted-foreground)]">
-                    <a href="${escapeHtml(m.website)}" target="_blank" rel="noopener noreferrer" data-stop-row="true" class="hover:text-[var(--foreground)] no-underline">${escapeHtml(m.domain)} ↗</a>
-                    <span>·</span>
-                    <span class="text-[var(--primary)] font-medium">Chart 30m–1W</span>
-                  </div>
+                  <div class="font-bold text-xs sm:text-sm leading-tight truncate">${escapeHtml(m.name)}</div>
+                  <div class="text-[11px] text-[var(--muted-foreground)] leading-tight">${sym}</div>
                 </div>
               </div>
+              <button type="button" class="rx-btn-soft rounded-full px-2 sm:px-2.5 py-1 text-[11px] font-semibold shrink-0" data-quick-market-alert="${sym}" title="Set ${sym} Alert">
+                <span class="sm:hidden">+ 🔔</span><span class="hidden sm:inline">+ Alert</span>
+              </button>
+            </div>
 
-              <div class="flex items-center gap-2.5 shrink-0">
-                <div class="text-right num">
-                  <div class="font-bold text-base sm:text-lg tracking-tight">${m.currentPrice !== null ? fmtPrice(m.currentPrice) : 'Loading...'}</div>
-                </div>
-                <button type="button" class="rx-btn-soft rounded-full px-3 py-1.5 text-xs font-semibold shrink-0" data-quick-market-alert="${sym}">+ Alert</button>
-              </div>
+            <div class="flex items-baseline justify-between gap-1 flex-wrap">
+              <span class="num font-bold text-base sm:text-lg tracking-tight">${priceDisplay}</span>
+              ${compactPct}
+            </div>
+
+            ${renderMiniSparklineSvg(sym, livePts, isUp)}
+
+            <div class="flex items-center justify-between gap-1 text-[11px] text-[var(--muted-foreground)] pt-1 border-t border-[color-mix(in_srgb,var(--foreground)_7%,transparent)]">
+              <span>24h</span>
+              <span class="text-[var(--primary)] font-medium truncate">Tap chart ↗</span>
             </div>
 
             ${alerts.length > 0 ? `
-              <div class="flex items-center gap-1.5 flex-wrap pt-1.5 border-t border-[color-mix(in_srgb,var(--foreground)_7%,transparent)]" data-stop-row="true">
+              <div class="flex items-center gap-1 flex-wrap pt-1 border-t border-[color-mix(in_srgb,var(--foreground)_7%,transparent)]" data-stop-row="true">
                 ${alerts.map((a) => `
-                  <span class="inline-flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-full num ${a.isTriggered ? 'badge-up font-semibold' : (a.active ? 'badge-pri' : 'badge-muted opacity-70')}">
-                    <button type="button" data-toggle-alert-id="${escapeHtml(a.id)}" class="hover:underline" title="${a.active ? 'Click to pause' : 'Click to arm'}">
+                  <span class="inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-full num ${a.isTriggered ? 'badge-up font-semibold' : (a.active ? 'badge-pri' : 'badge-muted opacity-70')}">
+                    <button type="button" data-toggle-alert-id="${escapeHtml(a.id)}" class="hover:underline">
                       ${a.direction === 'above' ? '≥' : '≤'} ${fmtPrice(a.targetPrice)}${a.isTriggered ? ' ✓' : ''}
                     </button>
                     <button type="button" data-delete-alert-id="${escapeHtml(a.id)}" class="opacity-75 hover:opacity-100" title="Remove alert">✕</button>
@@ -3929,7 +4011,8 @@
       applyPrivacyMask();
       renderAll(false);
       syncLivePrices(true);
-      setInterval(() => syncLivePrices(true), 60_000);
+      refreshBtcEthMiniCharts(true);
+      setInterval(() => { syncLivePrices(true); refreshBtcEthMiniCharts(false); }, 60_000);
       setInterval(updateLiveCountdown, 1000);
     })();
   </script>
