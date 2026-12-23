@@ -1172,91 +1172,139 @@
         }
       }
 
-      function isPriceConsistent(pts, refPrice) {
-        if (!Array.isArray(pts) || pts.length < 2) return false;
+      // Public CoinGecko ATH/ATL reference data (auto-refreshed live for all coins including newly added ones)
+      const PUBLIC_ATH_ATL = {"bitcoin":{"ath":126080,"athDate":"2025-10-06T10:57:42.000Z","athChg":-63.3024,"atl":67.81,"atlDate":"2013-07-05T16:00:00.000Z","atlChg":68133.25335,"mcap":931121076369,"rank":1},"ethereum":{"ath":4946.05,"athDate":"2025-08-24T11:21:03.000Z","athChg":-69.87024,"atl":0.432979,"atlDate":"2015-10-19T16:00:00.000Z","atlChg":344081.33613,"mcap":182298874634,"rank":2},"ondo-finance":{"ath":2.14,"athDate":"2024-12-15T16:36:00.000Z","athChg":-92.76539,"atl":0.082171,"atlDate":"2024-01-18T04:14:30.000Z","atlChg":88.42649,"mcap":753927796,"rank":71},"cosmos":{"ath":43.84,"athDate":"2021-09-19T16:00:00.000Z","athChg":-97.82859,"atl":0.885399,"atlDate":"2026-12-22T13:18:00.000Z","atlChg":7.52826,"mcap":522388942,"rank":94},"spx6900":{"ath":2.27,"athDate":"2025-07-28T03:24:33.000Z","athChg":-89.22029,"atl":0.00131808,"atlDate":"2024-02-04T11:12:19.000Z","atlChg":18470.20916,"mcap":227878420,"rank":130},"sei-network":{"ath":1.14,"athDate":"2024-03-15T18:30:23.000Z","athChg":-97.3728,"atl":0.02651306,"atlDate":"2026-12-04T23:09:50.000Z","atlChg":12.93562,"mcap":201735465,"rank":139},"fetch-ai":{"ath":3.45,"athDate":"2024-03-28T09:21:18.000Z","athChg":-97.7295,"atl":0.00816959,"atlDate":"2020-03-12T18:24:18.000Z","atlChg":859.97813,"mcap":181283072,"rank":149},"bonk":{"ath":5.825e-05,"athDate":"2024-11-19T20:01:06.000Z","athChg":-96.75823,"atl":8.6142e-08,"atlDate":"2022-12-29T14:48:46.000Z","atlChg":2092.10735,"mcap":166162551,"rank":157},"optimism":{"ath":4.84,"athDate":"2024-03-06T00:35:50.000Z","athChg":-98.72379,"atl":0.055574,"atlDate":"2026-12-05T13:09:20.000Z","atlChg":11.24486,"mcap":141623760,"rank":177},"plasma":{"ath":1.68,"athDate":"2025-09-27T17:31:40.000Z","athChg":-98.57409,"atl":0.02188434,"atlDate":"2026-12-11T08:03:50.000Z","atlChg":9.63383,"mcap":119696621,"rank":195},"immutable-x":{"ath":9.52,"athDate":"2021-11-25T17:03:01.000Z","athChg":-99.31259,"atl":0.062003,"atlDate":"2026-12-22T18:13:30.000Z","atlChg":5.54395,"mcap":59189498,"rank":329},"walrus-2":{"ath":0.759179,"athDate":"2025-05-14T00:10:39.000Z","athChg":-97.43549,"atl":0.0172031,"atlDate":"2026-12-16T16:36:30.000Z","atlChg":13.17263,"mcap":53041394,"rank":349},"aethir":{"ath":0.118536,"athDate":"2024-06-12T02:00:49.000Z","athChg":-97.82823,"atl":0.00236056,"atlDate":"2026-12-05T13:10:30.000Z","atlChg":9.05611,"mcap":51818079,"rank":353},"wormhole":{"ath":1.66,"athDate":"2024-04-03T03:46:35.000Z","athChg":-99.63292,"atl":0.00592056,"atlDate":"2026-12-21T14:49:40.000Z","atlChg":2.78151,"mcap":42326317,"rank":408},"story-2":{"ath":14.78,"athDate":"2025-09-21T13:07:34.000Z","athChg":-99.61591,"atl":0.0458737,"atlDate":"2026-12-05T15:58:30.000Z","atlChg":23.77226,"mcap":20606083,"rank":684},"gensyn":{"ath":0.107308,"athDate":"2026-04-29T09:05:00.000Z","athChg":-89.8523,"atl":0.00954047,"atlDate":"2026-12-05T16:21:50.000Z","atlChg":14.13751,"mcap":14206944,"rank":853},"gigachad-2":{"ath":0.095127,"athDate":"2025-01-03T08:26:00.000Z","athChg":-98.77876,"atl":1.244e-05,"atlDate":"2024-02-06T11:23:17.000Z","atlChg":9237.04106,"mcap":11157386,"rank":971},"drift-protocol":{"ath":2.6,"athDate":"2024-11-08T17:41:24.000Z","athChg":-99.7608,"atl":0.00574007,"atlDate":"2026-12-17T23:46:00.000Z","atlChg":8.52486,"mcap":4572968,"rank":1486},"harvest-finance":{"ath":628.46,"athDate":"2020-09-01T16:00:00.000Z","athChg":-99.35435,"atl":3.77,"atlDate":"2026-12-21T19:46:10.000Z","atlChg":7.59218,"mcap":2727483,"rank":1827},"measurable-data-token":{"ath":0.168053,"athDate":"2021-12-25T13:10:15.000Z","athChg":-98.62967,"atl":0.00173261,"atlDate":"2018-12-17T16:00:00.000Z","atlChg":32.91459,"mcap":2302884,"rank":1959},"hashflow":{"ath":3.61,"athDate":"2022-11-07T05:04:41.000Z","athChg":-99.93586,"atl":0.0020121,"atlDate":"2026-12-05T11:22:50.000Z","atlChg":15.12465,"mcap":2260194,"rank":1973},"swell-network":{"ath":0.069551,"athDate":"2024-11-09T04:46:13.000Z","athChg":-99.42503,"atl":0.00033206,"atlDate":"2026-12-05T02:53:10.000Z","atlChg":20.43209,"mcap":2088466,"rank":2021},"ancient8":{"ath":0.493364,"athDate":"2024-12-19T02:51:23.000Z","athChg":-99.70116,"atl":0.00132275,"atlDate":"2026-12-22T21:27:40.000Z","atlChg":11.46105,"mcap":1008379,"rank":2625},"highstreet":{"ath":38.42,"athDate":"2021-12-16T21:14:33.000Z","athChg":-99.96204,"atl":0.01321951,"atlDate":"2026-12-22T18:05:20.000Z","atlChg":10.3331,"mcap":0.0,"rank":null}};
+      const athAtlCache = { ...PUBLIC_ATH_ATL };
+      const athAtlInFlight = new Map();
+
+      async function ensureAthAtl(cgId) {
+        if (!cgId) return null;
+        const key = String(cgId).toLowerCase();
+        if (athAtlCache[key] && athAtlCache[key].ath != null) return athAtlCache[key];
+        if (athAtlInFlight.has(key)) return athAtlInFlight.get(key);
+        const prom = (async () => {
+          try {
+            const rows = await fetchJsonWithTimeout(`https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&ids=${encodeURIComponent(key)}&per_page=1&page=1`, 7500);
+            const c = Array.isArray(rows) && rows[0];
+            if (c && typeof c.ath === 'number') {
+              const rec = {
+                ath: c.ath, athDate: c.ath_date, athChg: c.ath_change_percentage,
+                atl: c.atl, atlDate: c.atl_date, atlChg: c.atl_change_percentage,
+                mcap: c.market_cap || null, rank: c.market_cap_rank || null
+              };
+              athAtlCache[key] = rec;
+              return rec;
+            }
+          } catch (_) {}
+          return athAtlCache[key] || null;
+        })();
+        athAtlInFlight.set(key, prom);
+        try { return await prom; } finally { athAtlInFlight.delete(key); }
+      }
+
+      function isCandleSeriesConsistent(candles, refPrice) {
+        if (!Array.isArray(candles) || candles.length < 2) return false;
         if (!refPrice || !isFinite(refPrice) || refPrice <= 0) return true;
-        const latest = pts[pts.length - 1][1];
+        const latest = candles[candles.length - 1].c;
         if (!isFinite(latest) || latest <= 0) return false;
         const ratio = latest / refPrice;
         return ratio >= 0.72 && ratio <= 1.38;
       }
 
-      async function fetchCoinbaseCandlesDirect(symbol, tf) {
+      function mergeCandlesUnique(existing, incoming) {
+        const map = new Map();
+        (existing || []).forEach((k) => { if (k && isFinite(k.ts) && isFinite(k.c) && k.c > 0) map.set(k.ts, k); });
+        (incoming || []).forEach((k) => { if (k && isFinite(k.ts) && isFinite(k.c) && k.c > 0) map.set(k.ts, k); });
+        return Array.from(map.values()).sort((a, b) => a.ts - b.ts);
+      }
+
+      const TF_CONFIG = {
+        '30m': { cbGran: 60,    okxBar: '1m',  bnInt: '1m',  defaultVisible: 32,  stepMs: 60_000 },
+        '1h':  { cbGran: 60,    okxBar: '1m',  bnInt: '1m',  defaultVisible: 60,  stepMs: 60_000 },
+        '4h':  { cbGran: 300,   okxBar: '5m',  bnInt: '5m',  defaultVisible: 48,  stepMs: 300_000 },
+        '1d':  { cbGran: 900,   okxBar: '15m', bnInt: '15m', defaultVisible: 72,  stepMs: 900_000 },
+        '1w':  { cbGran: 3600,  okxBar: '1H',  bnInt: '1h',  defaultVisible: 96,  stepMs: 3600_000 },
+        '1D_HIST': { cbGran: 86400, okxBar: '1D', bnInt: '1d', defaultVisible: 60, stepMs: 86_400_000 }
+      };
+
+      async function fetchCoinbaseOhlcDirect(symbol, tf, opts = {}) {
         const cbSym = toCoinbaseSym(symbol);
         if (!cbSym) return null;
-        const cfg = {
-          '30m': { gran: 60,   ms: 30 * 60 * 1000 },
-          '1h':  { gran: 60,   ms: 60 * 60 * 1000 },
-          '4h':  { gran: 300,  ms: 4 * 60 * 60 * 1000 },
-          '1d':  { gran: 900,  ms: 24 * 60 * 60 * 1000 },
-          '1w':  { gran: 3600, ms: 7 * 24 * 60 * 60 * 1000 }
-        }[tf];
+        const cfg = TF_CONFIG[tf] || TF_CONFIG['1d'];
         try {
-          // Clock-independent latest 300 candles directly from Coinbase Exchange
-          const url = `https://api.exchange.coinbase.com/products/${encodeURIComponent(cbSym)}-USD/candles?granularity=${cfg.gran}`;
+          let url = `https://api.exchange.coinbase.com/products/${encodeURIComponent(cbSym)}-USD/candles?granularity=${cfg.cbGran}`;
+          if (opts.beforeTs) {
+            const end = new Date(opts.beforeTs - cfg.stepMs);
+            const start = new Date(end.getTime() - cfg.stepMs * 240);
+            url += `&start=${encodeURIComponent(start.toISOString())}&end=${encodeURIComponent(end.toISOString())}`;
+          } else if (opts.aroundTs) {
+            const halfSpan = cfg.stepMs * 45;
+            const start = new Date(opts.aroundTs - halfSpan);
+            const end = new Date(Math.min(Date.now(), opts.aroundTs + halfSpan));
+            url += `&start=${encodeURIComponent(start.toISOString())}&end=${encodeURIComponent(end.toISOString())}`;
+          }
           const rows = await fetchJsonWithTimeout(url, 7500);
           if (!Array.isArray(rows) || rows.length < 2) return null;
-          const pts = rows
-            .map((r) => [Number(r[0]) * 1000, Number(r[4])])
-            .filter((p) => isFinite(p[0]) && isFinite(p[1]) && p[1] > 0)
-            .sort((a, b) => a[0] - b[0]);
-          if (pts.length < 2) return null;
-          const cutoff = pts[pts.length - 1][0] - cfg.ms;
-          const sliced = pts.filter((p) => p[0] >= cutoff);
-          return sliced.length >= 2 ? sliced : pts.slice(-Math.min(12, pts.length));
+          // Coinbase format: [time_sec, low, high, open, close, volume]
+          const candles = rows
+            .map((r) => ({ ts: Number(r[0]) * 1000, l: Number(r[1]), h: Number(r[2]), o: Number(r[3]), c: Number(r[4]) }))
+            .filter((k) => isFinite(k.ts) && isFinite(k.o) && isFinite(k.h) && isFinite(k.l) && isFinite(k.c) && k.c > 0)
+            .sort((a, b) => a.ts - b.ts);
+          return candles.length >= 2 ? candles : null;
         } catch (_) { return null; }
       }
 
-      async function fetchOkxCandlesDirect(symbol, tf) {
+      async function fetchOkxOhlcDirect(symbol, tf, opts = {}) {
         const sym = String(symbol || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
         if (!sym) return null;
-        const cfg = {
-          '30m': ['1m', 31],
-          '1h':  ['1m', 61],
-          '4h':  ['5m', 49],
-          '1d':  ['15m', 97],
-          '1w':  ['1H', 169]
-        }[tf];
+        const cfg = TF_CONFIG[tf] || TF_CONFIG['1d'];
         try {
-          const url = `https://www.okx.com/api/v5/market/candles?instId=${encodeURIComponent(sym)}-USDT&bar=${encodeURIComponent(cfg[0])}&limit=${cfg[1]}`;
-          const data = await fetchJsonWithTimeout(url, 6000);
+          const useHist = Boolean(opts.beforeTs || opts.aroundTs);
+          const ep = useHist ? 'history-candles' : 'candles';
+          let url = `https://www.okx.com/api/v5/market/${ep}?instId=${encodeURIComponent(sym)}-USDT&bar=${encodeURIComponent(cfg.okxBar)}&limit=100`;
+          if (opts.beforeTs) url += `&after=${opts.beforeTs}`;
+          else if (opts.aroundTs) url += `&after=${Math.min(Date.now(), opts.aroundTs + cfg.stepMs * 45)}`;
+          const data = await fetchJsonWithTimeout(url, 6500);
           if (!data || !Array.isArray(data.data) || data.data.length < 2) return null;
+          // OKX format: [ts_ms, open, high, low, close, ...]
           return data.data
-            .map((r) => [Number(r[0]), parseFloat(r[4])])
-            .filter((p) => isFinite(p[0]) && isFinite(p[1]) && p[1] > 0)
-            .sort((a, b) => a[0] - b[0]);
+            .map((r) => ({ ts: Number(r[0]), o: parseFloat(r[1]), h: parseFloat(r[2]), l: parseFloat(r[3]), c: parseFloat(r[4]) }))
+            .filter((k) => isFinite(k.ts) && isFinite(k.o) && isFinite(k.h) && isFinite(k.l) && isFinite(k.c) && k.c > 0)
+            .sort((a, b) => a.ts - b.ts);
         } catch (_) { return null; }
       }
 
-      async function fetchBinanceKlinesDirect(symbol, tf) {
+      async function fetchBinanceOhlcDirect(symbol, tf, opts = {}) {
         const pair = `${String(symbol || '').toUpperCase().replace(/[^A-Z0-9]/g, '')}USDT`;
         if (!pair || pair === 'USDT') return null;
-        const cfg = {
-          '30m': ['1m', 31],
-          '1h':  ['1m', 61],
-          '4h':  ['5m', 49],
-          '1d':  ['15m', 97],
-          '1w':  ['1h', 169]
-        }[tf];
+        const cfg = TF_CONFIG[tf] || TF_CONFIG['1d'];
         try {
-          const url = `https://api.binance.com/api/v3/klines?symbol=${encodeURIComponent(pair)}&interval=${cfg[0]}&limit=${cfg[1]}`;
+          let url = `https://api.binance.com/api/v3/klines?symbol=${encodeURIComponent(pair)}&interval=${cfg.bnInt}&limit=240`;
+          if (opts.beforeTs) url += `&endTime=${opts.beforeTs - 1}`;
+          else if (opts.aroundTs) {
+            const start = Math.max(0, opts.aroundTs - cfg.stepMs * 45);
+            const end = Math.min(Date.now(), opts.aroundTs + cfg.stepMs * 45);
+            url = `https://api.binance.com/api/v3/klines?symbol=${encodeURIComponent(pair)}&interval=${cfg.bnInt}&startTime=${start}&endTime=${end}&limit=120`;
+          }
           const rows = await fetchJsonWithTimeout(url, 7500);
           if (!Array.isArray(rows) || rows.length < 2) return null;
-          return rows.map((r) => [Number(r[0]), parseFloat(r[4])]).filter((p) => isFinite(p[0]) && isFinite(p[1]) && p[1] > 0);
+          // Binance format: [openTime, open, high, low, close, ...]
+          return rows
+            .map((r) => ({ ts: Number(r[0]), o: parseFloat(r[1]), h: parseFloat(r[2]), l: parseFloat(r[3]), c: parseFloat(r[4]) }))
+            .filter((k) => isFinite(k.ts) && isFinite(k.o) && isFinite(k.h) && isFinite(k.l) && isFinite(k.c) && k.c > 0);
         } catch (_) { return null; }
       }
 
       const cgRawChartCache = new Map();
-      async function fetchCoinGeckoChartDirect(cgId, tf) {
+      async function fetchCoinGeckoOhlcFallback(cgId, tf) {
         try {
-          const days = tf === '1w' ? 7 : 1;
+          const days = (tf === '1w' || tf === '1D_HIST') ? 30 : 1;
           const rawKey = `${cgId}:${days}`;
-          const ttl = days === 7 ? 300_000 : 60_000;
+          const ttl = days >= 7 ? 300_000 : 60_000;
           let allPts = null;
           const cached = cgRawChartCache.get(rawKey);
-          if (cached && (Date.now() - cached.fetchedAt) < ttl) {
-            allPts = cached.points;
-          } else {
+          if (cached && (Date.now() - cached.fetchedAt) < ttl) allPts = cached.points;
+          else {
             const url = `https://api.coingecko.com/api/v3/coins/${encodeURIComponent(cgId)}/market_chart?vs_currency=usd&days=${days}`;
             const data = await fetchJsonWithTimeout(url, 8000);
             if (Array.isArray(data?.prices) && data.prices.length >= 2) {
@@ -1265,47 +1313,47 @@
             }
           }
           if (!allPts || allPts.length < 2) return null;
-          const latestTs = allPts[allPts.length - 1][0];
-          const winMs = { '30m': 1800000, '1h': 3600000, '4h': 14400000, '1d': 86400000, '1w': 604800000 }[tf] || 86400000;
-          const sliced = allPts.filter((p) => p[0] >= latestTs - winMs);
-          return sliced.length >= 2 ? sliced : allPts.slice(-Math.min(12, allPts.length));
+          return allPts.map((p, i) => {
+            const prev = i > 0 ? allPts[i - 1][1] : p[1];
+            const cur = p[1];
+            return { ts: p[0], o: prev, h: Math.max(prev, cur), l: Math.min(prev, cur), c: cur };
+          });
         } catch (_) { return null; }
       }
 
       const chartInFlight = new Map();
-      async function fetchDirectChartSeries(cgId, symbol, tf) {
-        const key = `${cgId}:${symbol}:${tf}`;
+      async function fetchDirectOhlcSeries(cgId, symbol, tf, opts = {}) {
+        const key = `${cgId}:${symbol}:${tf}:${opts.beforeTs || opts.aroundTs || 'live'}`;
         if (chartInFlight.has(key)) return chartInFlight.get(key);
         const promise = (async () => {
-          const refPrice = lastLivePricesMap[cgId]?.usd || null;
-          let points = null;
+          const refPrice = (!opts.beforeTs && !opts.aroundTs) ? (lastLivePricesMap[cgId]?.usd || null) : null;
+          let candles = null;
           let source = '';
 
-          const cbPts = await fetchCoinbaseCandlesDirect(symbol, tf);
-          if (isPriceConsistent(cbPts, refPrice)) { points = cbPts; source = 'Coinbase Live'; }
+          const cb = await fetchCoinbaseOhlcDirect(symbol, tf, opts);
+          if (isCandleSeriesConsistent(cb, refPrice)) { candles = cb; source = 'Coinbase Live'; }
 
-          if (!points) {
-            const okxPts = await fetchOkxCandlesDirect(symbol, tf);
-            if (isPriceConsistent(okxPts, refPrice)) { points = okxPts; source = 'OKX Live'; }
+          if (!candles) {
+            const okx = await fetchOkxOhlcDirect(symbol, tf, opts);
+            if (isCandleSeriesConsistent(okx, refPrice)) { candles = okx; source = 'OKX Live'; }
           }
 
-          if (!points) {
-            const bnPts = await fetchBinanceKlinesDirect(symbol, tf);
-            if (isPriceConsistent(bnPts, refPrice)) { points = bnPts; source = 'Binance Live'; }
+          if (!candles) {
+            const bn = await fetchBinanceOhlcDirect(symbol, tf, opts);
+            if (isCandleSeriesConsistent(bn, refPrice)) { candles = bn; source = 'Binance Live'; }
           }
 
-          if (!points) {
-            const cgPts = await fetchCoinGeckoChartDirect(cgId, tf);
-            if (Array.isArray(cgPts) && cgPts.length >= 2) { points = cgPts; source = 'CoinGecko Live'; }
+          if (!candles && !opts.beforeTs && !opts.aroundTs) {
+            const cg = await fetchCoinGeckoOhlcFallback(cgId, tf);
+            if (Array.isArray(cg) && cg.length >= 2) { candles = cg; source = 'CoinGecko Live'; }
           }
 
-          if (points && refPrice && points.length > 0) {
-            const lastTs = points[points.length - 1][0];
-            if (liveMeta.updatedAt && liveMeta.updatedAt > lastTs + 5000) {
-              points = [...points, [liveMeta.updatedAt, refPrice]];
-            }
+          if (candles && refPrice && candles.length > 0 && !opts.beforeTs && !opts.aroundTs) {
+            const last = candles[candles.length - 1];
+            const updatedLast = { ...last, c: refPrice, h: Math.max(last.h, refPrice), l: Math.min(last.l, refPrice) };
+            candles = [...candles.slice(0, -1), updatedLast];
           }
-          return points ? { points, source } : { points: [], source: '' };
+          return candles ? { candles, source } : { candles: [], source: '' };
         })();
         chartInFlight.set(key, promise);
         try { return await promise; } finally { chartInFlight.delete(key); }
@@ -1721,10 +1769,122 @@
         }).join('');
       }
 
-      let activeChartTf = '1d'; // '30m' | '1h' | '4h' | '1d' | '1w'
-      const clientChartCache = new Map(); // `${cgId}:${tf}` -> { points, source, fetchedAt }
+      let activeChartTf = '1d'; // '30m' | '1h' | '4h' | '1d' | '1w' | '1D_HIST'
+      let activeChartStyle = localStorage.getItem('rx_chart_style_v1') === 'candles' ? 'candles' : 'line';
+      let activeDragMode = 'pan'; // 'pan' (drag into past) | 'inspect' (continuous finger scrub)
+      let activeAthAtlPanel = null; // null | 'ath' | 'atl'
+      const chartStores = new Map(); // `${cgId}:${symbol}:${tf}` -> { candles, source, fetchedAt, visibleCount, endIdx, hoverIdx, loadingOlder, noMoreOlder, highlight }
 
-      function buildChartSectionHtml(cgId, symbol, costPrice, slot) {
+      function formatLongDate(iso) {
+        if (!iso) return 'Unknown date';
+        const d = new Date(iso);
+        if (isNaN(d.getTime())) return String(iso).slice(0, 10);
+        return d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+      }
+      function formatShortDate(iso) {
+        if (!iso) return '';
+        const d = new Date(iso);
+        if (isNaN(d.getTime())) return '';
+        return d.toLocaleDateString('en-US', { year: 'numeric', month: 'short' });
+      }
+      function formatAgeAgo(iso) {
+        if (!iso) return '';
+        const diffDays = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 86_400_000));
+        if (diffDays === 0) return 'Today';
+        if (diffDays === 1) return 'Yesterday';
+        if (diffDays < 30) return `${diffDays} days ago`;
+        const months = Math.floor(diffDays / 30.4);
+        if (months < 12) return `${months} mo ago`;
+        const yrs = Math.floor(months / 12);
+        const remMo = months % 12;
+        return remMo > 0 ? `${yrs}y ${remMo}mo ago` : `${yrs}y ago`;
+      }
+
+      function buildAthAtlInfoHtml(cgId, symbol, currentPrice, holdingObj) {
+        const rec = athAtlCache[String(cgId || '').toLowerCase()];
+        const isAth = activeAthAtlPanel === 'ath';
+        const isAtl = activeAthAtlPanel === 'atl';
+        const athBtnSub = rec && rec.ath ? `${fmtPrice(rec.ath)} · ${formatShortDate(rec.athDate)}` : 'Tap to load';
+        const atlBtnSub = rec && rec.atl ? `${fmtPrice(rec.atl)} · ${formatShortDate(rec.atlDate)}` : 'Tap to load';
+
+        let detailCard = '';
+        if (isAth || isAtl) {
+          if (!rec) {
+            detailCard = `<div class="rounded-2xl p-3 text-xs text-[var(--muted-foreground)]" style="background-color:var(--card);border:1px solid var(--border);">Loading All-Time ${isAth ? 'High' : 'Low'} info...</div>`;
+          } else {
+            const p = isAth ? rec.ath : rec.atl;
+            const dt = isAth ? rec.athDate : rec.atlDate;
+            const pctVsNow = (currentPrice && p > 0) ? (((currentPrice - p) / p) * 100) : (isAth ? rec.athChg : rec.atlChg);
+            const multToHit = (currentPrice && currentPrice > 0 && p > 0) ? (p / currentPrice) : null;
+            const toneColor = isAth ? 'var(--success)' : 'var(--error)';
+            let posRow = '';
+            if (holdingObj && holdingObj.qty > 0 && p > 0) {
+              const valAt = holdingObj.qty * p;
+              const profAt = valAt - holdingObj.costBasis;
+              const multCost = holdingObj.costPrice > 0 ? (p / holdingObj.costPrice) : 0;
+              posRow = `
+                <div class="grid grid-cols-3 gap-2 pt-2 border-t border-[color-mix(in_srgb,var(--foreground)_8%,transparent)] text-xs num">
+                  <div><div class="text-[11px] text-[var(--muted-foreground)]">Your Value</div><div class="font-bold mask-val mt-0.5">${fmtUsd(valAt)}</div></div>
+                  <div><div class="text-[11px] text-[var(--muted-foreground)]">Profit at ${isAth ? 'ATH' : 'ATL'}</div><div class="font-bold mask-val mt-0.5" style="color:${profAt >= 0 ? 'var(--success)' : 'var(--error)'};">${fmtSignedUsd(profAt)}</div></div>
+                  <div class="text-right"><div class="text-[11px] text-[var(--muted-foreground)]">vs Avg Cost</div><div class="font-bold mt-0.5">${multCost.toFixed(2)}x</div></div>
+                </div>`;
+            }
+
+            detailCard = `
+              <div class="rounded-2xl p-3.5 space-y-2.5" style="background-color:var(--card);border:1px solid color-mix(in srgb, ${toneColor} 38%, var(--border));">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <div class="flex items-center gap-1.5">
+                      <span class="text-xs font-bold" style="color:${toneColor};">${isAth ? '▲ All-Time High (ATH)' : '▼ All-Time Low (ATL)'}</span>
+                      ${rec.rank ? `<span class="text-[11px] px-1.5 py-0.5 rounded-full badge-muted num">Rank #${rec.rank}</span>` : ''}
+                    </div>
+                    <div class="num text-xl font-bold tracking-tight mt-0.5">${fmtPrice(p)}</div>
+                  </div>
+                  <div class="text-right">
+                    <div class="text-xs font-semibold">${formatLongDate(dt)}</div>
+                    <div class="text-[11px] text-[var(--muted-foreground)]">${formatAgeAgo(dt)}</div>
+                  </div>
+                </div>
+                <div class="flex items-center justify-between gap-2 text-xs num">
+                  <span class="text-[var(--muted-foreground)]">Now vs ${isAth ? 'ATH' : 'ATL'}: <strong style="color:${pctVsNow >= 0 ? 'var(--success)' : 'var(--error)'};">${pctVsNow >= 0 ? '+' : ''}${pctVsNow.toFixed(1)}%</strong></span>
+                  ${(isAth && multToHit && multToHit > 1) ? `<span class="text-[var(--muted-foreground)]">Needs <strong class="text-[var(--foreground)]">${multToHit.toFixed(2)}x</strong> to reclaim</span>` : ''}
+                </div>
+                ${posRow}
+                <div class="flex items-center gap-2 pt-1 flex-wrap">
+                  <button type="button" class="rx-btn-primary rounded-full px-3 py-1.5 text-xs flex-1 text-center" data-jump-hist="${isAth ? 'ath' : 'atl'}" data-jump-cg="${escapeHtml(cgId)}" data-jump-sym="${escapeHtml(symbol)}" data-jump-ts="${new Date(dt).getTime()}" data-jump-price="${p}" data-jump-date="${escapeHtml(dt)}">
+                    Jump Chart to ${formatShortDate(dt) || (isAth ? 'ATH' : 'ATL')}
+                  </button>
+                  <button type="button" class="rx-btn-soft rounded-full px-3 py-1.5 text-xs font-medium" data-alert-at-price="${escapeHtml(holdingObj ? holdingObj.id : 'MKT:' + symbol)}" data-alert-price-val="${p}" data-alert-dir="${isAth ? 'above' : 'below'}" data-alert-note="${escapeHtml(symbol + (isAth ? ' All-Time High' : ' All-Time Low') + ' (' + formatLongDate(dt) + ')')}">
+                    + Set ${isAth ? 'ATH' : 'ATL'} Alert
+                  </button>
+                </div>
+              </div>`;
+          }
+        }
+
+        return `
+          <div class="space-y-2 pt-1" data-ath-atl-box="${escapeHtml(cgId)}">
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" class="rx-pill rounded-2xl px-3 py-2 text-left transition-all" data-toggle-extreme="ath" data-extreme-cg="${escapeHtml(cgId)}" data-active="${isAth ? 'true' : 'false'}">
+                <div class="flex items-center justify-between gap-1">
+                  <span class="text-xs font-bold">▲ All-Time High</span>
+                  <span class="text-[11px] opacity-80">${isAth ? 'Hide' : 'Info'}</span>
+                </div>
+                <div class="num text-[11px] opacity-85 truncate mt-0.5">${escapeHtml(athBtnSub)}</div>
+              </button>
+              <button type="button" class="rx-pill rounded-2xl px-3 py-2 text-left transition-all" data-toggle-extreme="atl" data-extreme-cg="${escapeHtml(cgId)}" data-active="${isAtl ? 'true' : 'false'}">
+                <div class="flex items-center justify-between gap-1">
+                  <span class="text-xs font-bold">▼ All-Time Low</span>
+                  <span class="text-[11px] opacity-80">${isAtl ? 'Hide' : 'Info'}</span>
+                </div>
+                <div class="num text-[11px] opacity-85 truncate mt-0.5">${escapeHtml(atlBtnSub)}</div>
+              </button>
+            </div>
+            ${detailCard}
+          </div>`;
+      }
+
+      function buildChartSectionHtml(cgId, symbol, costPrice, slot, currentPrice = null, holdingObj = null) {
         const tfs = [
           { id: '30m', label: '30m' },
           { id: '1h',  label: '1h' },
@@ -1732,28 +1892,56 @@
           { id: '1d',  label: '1D' },
           { id: '1w',  label: '1W' }
         ];
+        const liveP = currentPrice != null ? currentPrice : (lastLivePricesMap[cgId]?.usd || null);
         return `
-          <div class="rx-subcard p-4 space-y-2.5" data-chart-wrap="${slot}">
-            <div class="flex items-baseline justify-between gap-2 flex-wrap">
-              <div>
+          <div class="rx-subcard p-3.5 sm:p-4 space-y-2.5" data-chart-wrap="${slot}">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
                 <div class="flex items-center gap-2 flex-wrap">
                   <span class="num text-lg font-bold tracking-tight" data-chart-price="${slot}">—</span>
                   <span class="num text-xs font-semibold px-2 py-0.5 rounded-full badge-muted" data-chart-delta="${slot}">Loading...</span>
                 </div>
-                <div class="text-[11px] text-[var(--muted-foreground)] num mt-0.5" data-chart-time="${slot}">Hover or drag chart to inspect price</div>
+                <div class="text-[11px] text-[var(--muted-foreground)] num mt-0.5 truncate" data-chart-ohlc="${slot}">Drag left/right to pan past · Tap candle to inspect</div>
               </div>
-              <div class="text-right text-[11px] text-[var(--muted-foreground)] num" data-chart-range="${slot}"></div>
+              <!-- Line vs Candles Switcher -->
+              <div class="inline-flex items-center rounded-full p-0.5 shrink-0" style="background-color:color-mix(in srgb,var(--foreground) 8%,transparent);">
+                <button type="button" class="rounded-full px-2.5 py-1 text-[11px] font-semibold transition-all" data-chart-style="line" style="${activeChartStyle === 'line' ? 'background-color:var(--foreground);color:var(--background);' : 'color:var(--muted-foreground);'}">Line</button>
+                <button type="button" class="rounded-full px-2.5 py-1 text-[11px] font-semibold transition-all" data-chart-style="candles" style="${activeChartStyle === 'candles' ? 'background-color:var(--foreground);color:var(--background);' : 'color:var(--muted-foreground);'}">Candles</button>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between gap-2 text-[11px] text-[var(--muted-foreground)] num">
+              <span data-chart-time="${slot}">Loading window...</span>
+              <span data-chart-range="${slot}" class="shrink-0"></span>
             </div>
 
             <div class="relative w-full">
-              <canvas class="w-full block cursor-crosshair touch-none" height="170" data-price-canvas="${slot}" data-cg-id="${escapeHtml(cgId)}" data-symbol="${escapeHtml(symbol)}" data-cost="${costPrice != null ? costPrice : ''}"></canvas>
+              <canvas class="w-full block touch-none ${activeDragMode === 'pan' ? 'cursor-grab active:cursor-grabbing' : 'cursor-crosshair'}" height="215" data-price-canvas="${slot}" data-cg-id="${escapeHtml(cgId)}" data-symbol="${escapeHtml(symbol)}" data-cost="${costPrice != null ? costPrice : ''}"></canvas>
+              <div class="hidden absolute top-2 left-2 text-[11px] px-2 py-0.5 rounded-full rx-glass num" data-chart-loading-older="${slot}">Loading older history...</div>
             </div>
 
-            <div class="grid grid-cols-5 gap-1.5 pt-0.5">
+            <!-- Pan-to-Past, Zoom & Mode Strip -->
+            <div class="flex items-center justify-between gap-1.5 flex-wrap pt-0.5">
+              <div class="flex items-center gap-1.5">
+                <button type="button" class="rx-btn-soft rounded-full px-2.5 py-1 text-[11px] font-medium" data-chart-nav="older" data-slot="${slot}" title="Pan further into the past">← Past</button>
+                <button type="button" class="rx-btn-soft rounded-full w-7 h-6 flex items-center justify-center text-xs font-bold" data-chart-nav="zoomout" data-slot="${slot}" title="Zoom out (more history)">−</button>
+                <button type="button" class="rx-btn-soft rounded-full w-7 h-6 flex items-center justify-center text-xs font-bold" data-chart-nav="zoomin" data-slot="${slot}" title="Zoom in (wider candles)">+</button>
+                <button type="button" class="hidden rx-btn-accent rounded-full px-2.5 py-1 text-[11px]" data-chart-nav="live" data-slot="${slot}">Live ⏭</button>
+              </div>
+              <button type="button" class="rx-btn-soft rounded-full px-2.5 py-1 text-[11px] font-medium" data-toggle-drag-mode="true" title="Switch touch drag between panning history and scrubbing crosshair">
+                ${activeDragMode === 'pan' ? 'Drag: Pan Past' : 'Drag: Crosshair'}
+              </button>
+            </div>
+
+            <!-- 30m | 1h | 4h | 1D | 1W Timeframe Buttons -->
+            <div class="grid grid-cols-5 gap-1.5">
               ${tfs.map((t) => `
                 <button type="button" class="rx-pill rounded-full py-1.5 text-xs text-center num" data-chart-tf="${t.id}" data-active="${activeChartTf === t.id ? 'true' : 'false'}">${t.label}</button>
               `).join('')}
             </div>
+
+            <!-- All-Time High & All-Time Low Info Buttons -->
+            ${buildAthAtlInfoHtml(cgId, symbol, liveP, holdingObj)}
           </div>
         `;
       }
@@ -1783,7 +1971,7 @@
             </div>
           </div>
 
-          ${buildChartSectionHtml(m.cgId, sym, null, slot)}
+          ${buildChartSectionHtml(m.cgId, sym, null, slot, m.currentPrice, null)}
 
           <div class="rx-subcard p-4 space-y-3">
             <div class="flex items-center justify-between gap-2">
@@ -1951,7 +2139,7 @@
           </div>
 
           <!-- Interactive Revolut X Price Chart (30m | 1h | 4h | 1D | 1W) -->
-          ${buildChartSectionHtml(h.cgId || h.id.toLowerCase(), h.symbol, h.costPrice, slot)}
+          ${buildChartSectionHtml(h.cgId || h.id.toLowerCase(), h.symbol, h.costPrice, slot, h.currentPrice, h)}
 
           <div class="rx-subcard p-4 space-y-3">
             <div class="flex items-baseline justify-between gap-2 flex-wrap">
@@ -2059,24 +2247,48 @@
         `;
       }
 
-      function formatChartTs(ts, tf) {
+      function formatChartTs(ts, tf, includeYear = false) {
         const d = new Date(ts);
+        if (tf === '1D_HIST' || includeYear) {
+          return d.toLocaleDateString([], { year: 'numeric', month: 'short', day: 'numeric' });
+        }
         if (tf === '1w') {
           return d.toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+        }
+        return d.toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+      }
+
+      function formatAxisTs(ts, tf, spanMs) {
+        const d = new Date(ts);
+        if (tf === '1D_HIST' || spanMs > 25 * 86_400_000) {
+          return d.toLocaleDateString([], { month: 'short', day: 'numeric', year: '2-digit' });
+        }
+        if (spanMs > 30 * 3_600_000) {
+          return d.toLocaleDateString([], { month: 'short', day: 'numeric' });
         }
         return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
       }
 
-      function paintPriceCanvas(canvas, points, tf, costPrice, hoverIdx = null) {
+      function getChartKeyForCanvas(canvas) {
+        return `${canvas.dataset.cgId}:${canvas.dataset.symbol}:${activeChartTf}`;
+      }
+
+      function paintChartFromStore(canvas, store) {
+        if (!canvas || !canvas.isConnected) return;
         const slot = canvas.dataset.priceCanvas;
+        const costRaw = canvas.dataset.cost;
+        const costPrice = costRaw !== '' ? parseFloat(costRaw) : null;
         const priceEl = document.querySelector(`[data-chart-price="${slot}"]`);
         const deltaEl = document.querySelector(`[data-chart-delta="${slot}"]`);
+        const ohlcEl = document.querySelector(`[data-chart-ohlc="${slot}"]`);
         const timeEl = document.querySelector(`[data-chart-time="${slot}"]`);
         const rangeEl = document.querySelector(`[data-chart-range="${slot}"]`);
+        const liveBtn = document.querySelector(`[data-chart-nav="live"][data-slot="${slot}"]`);
+        const loadOlderBadge = document.querySelector(`[data-chart-loading-older="${slot}"]`);
 
         const dpr = window.devicePixelRatio || 1;
-        const width = Math.max(240, canvas.parentElement.clientWidth || 380);
-        const height = 170;
+        const width = Math.max(250, canvas.parentElement.clientWidth || 360);
+        const height = 215;
         canvas.width = width * dpr;
         canvas.height = height * dpr;
         canvas.style.width = width + 'px';
@@ -2092,182 +2304,413 @@
         const cMuted = styles.getPropertyValue('--muted-foreground').trim() || '#96a0b5';
         const cBorder = styles.getPropertyValue('--border').trim() || 'rgba(255,255,255,0.1)';
         const cWarn = styles.getPropertyValue('--warning').trim() || '#f59e0b';
+        const cPri = styles.getPropertyValue('--primary').trim() || '#3b82f6';
+        const cFg = styles.getPropertyValue('--foreground').trim() || '#f4f6fa';
 
-        if (!points || points.length < 2) {
+        if (loadOlderBadge) loadOlderBadge.classList.toggle('hidden', !(store && store.loadingOlder));
+
+        if (!store || !Array.isArray(store.candles) || store.candles.length < 2) {
           ctx.fillStyle = cMuted;
           ctx.font = '12px system-ui, -apple-system, sans-serif';
           ctx.textAlign = 'center';
-          ctx.fillText('Loading live chart data...', width / 2, height / 2);
+          ctx.fillText(store && store.failed ? 'Tap a timeframe to retry' : 'Loading live candles...', width / 2, height / 2);
           return;
         }
 
-        const firstP = points[0][1];
-        const lastP = points[points.length - 1][1];
-        const activeIdx = hoverIdx !== null && hoverIdx >= 0 && hoverIdx < points.length ? hoverIdx : points.length - 1;
-        const activePt = points[activeIdx];
-        const periodPct = firstP > 0 ? ((activePt[1] - firstP) / firstP) * 100 : 0;
-        const isUp = lastP >= firstP;
+        const candles = store.candles;
+        const visCount = Math.max(12, Math.min(candles.length, store.visibleCount || 60));
+        const endIdx = Math.max(visCount - 1, Math.min(candles.length - 1, store.endIdx ?? (candles.length - 1)));
+        const startIdx = Math.max(0, endIdx - visCount + 1);
+        const view = candles.slice(startIdx, endIdx + 1);
+        const isAtLive = (endIdx >= candles.length - 1) && activeChartTf !== '1D_HIST';
+
+        if (liveBtn) liveBtn.classList.toggle('hidden', isAtLive);
+
+        const firstC = view[0];
+        const lastC = view[view.length - 1];
+        const hoverLocal = (store.hoverIdx !== null && store.hoverIdx >= startIdx && store.hoverIdx <= endIdx)
+          ? (store.hoverIdx - startIdx)
+          : null;
+        const activeLocal = hoverLocal !== null ? hoverLocal : (view.length - 1);
+        const activeK = view[activeLocal];
+
+        const basePrice = firstC.o || firstC.c;
+        const periodPct = basePrice > 0 ? ((activeK.c - basePrice) / basePrice) * 100 : 0;
+        const isUp = lastC.c >= basePrice;
         const lineColor = isUp ? cUp : cDown;
 
         let minP = Infinity;
         let maxP = -Infinity;
-        points.forEach((p) => { if (p[1] < minP) minP = p[1]; if (p[1] > maxP) maxP = p[1]; });
-        const tfLabel = { '30m': '30m', '1h': '1h', '4h': '4h', '1d': '24h', '1w': '7D' }[tf] || tf;
+        view.forEach((k) => {
+          const lo = activeChartStyle === 'candles' ? k.l : k.c;
+          const hi = activeChartStyle === 'candles' ? k.h : k.c;
+          if (lo < minP) minP = lo;
+          if (hi > maxP) maxP = hi;
+        });
 
-        if (priceEl) priceEl.textContent = fmtPrice(activePt[1]);
+        const tfLabel = { '30m': '30m', '1h': '1h', '4h': '4h', '1d': '1D', '1w': '1W', '1D_HIST': 'Daily History' }[activeChartTf] || activeChartTf;
+        if (priceEl) priceEl.textContent = fmtPrice(activeK.c);
         if (deltaEl) {
           deltaEl.textContent = `${fmtRxPct(periodPct)} (${tfLabel})`;
           deltaEl.className = `num text-xs font-semibold px-2 py-0.5 rounded-full ${periodPct >= 0 ? 'badge-up' : 'badge-down'}`;
         }
+        if (ohlcEl) {
+          if (activeChartStyle === 'candles' || hoverLocal !== null) {
+            ohlcEl.textContent = `O ${fmtPrice(activeK.o)} · H ${fmtPrice(activeK.h)} · L ${fmtPrice(activeK.l)} · C ${fmtPrice(activeK.c)}`;
+          } else {
+            ohlcEl.textContent = isAtLive
+              ? 'Drag right to view past · Tap any point to inspect'
+              : 'Viewing past history · Drag left or tap Live ⏭';
+          }
+        }
         if (timeEl) {
-          timeEl.textContent = hoverIdx !== null
-            ? `${formatChartTs(activePt[0], tf)} · Scrubbing`
-            : `Live ${tfLabel} chart · Hover to scrub`;
+          timeEl.textContent = hoverLocal !== null
+            ? `${formatChartTs(activeK.ts, activeChartTf, activeChartTf === '1D_HIST')} · Inspecting`
+            : `${formatChartTs(firstC.ts, activeChartTf, activeChartTf === '1D_HIST')} → ${formatChartTs(lastC.ts, activeChartTf, activeChartTf === '1D_HIST')}`;
         }
-        if (rangeEl) {
-          rangeEl.textContent = `H ${fmtPrice(maxP)} · L ${fmtPrice(minP)}`;
-        }
+        if (rangeEl) rangeEl.textContent = `H ${fmtPrice(maxP)} · L ${fmtPrice(minP)}`;
 
-        const pad = { top: 14, right: 10, bottom: 14, left: 6 };
+        // Layout with right price scale + bottom time axis
+        const pad = { top: 14, right: 76, bottom: 24, left: 6 };
         const plotW = width - pad.left - pad.right;
         const plotH = height - pad.top - pad.bottom;
         const span = maxP - minP || Math.max(maxP * 0.01, 1e-8);
-        const yMin = minP - span * 0.08;
-        const yMax = maxP + span * 0.08;
+        const yMin = minP - span * 0.1;
+        const yMax = maxP + span * 0.1;
 
-        const xAt = (i) => pad.left + (i / (points.length - 1)) * plotW;
+        const stepX = plotW / Math.max(1, view.length);
+        const xCenter = (i) => pad.left + (i + 0.5) * stepX;
         const yAt = (v) => pad.top + plotH - ((v - yMin) / (yMax - yMin)) * plotH;
 
-        // Subtle period-open dotted baseline
-        const yOpen = yAt(firstP);
+        // Subtle horizontal gridlines + right price labels
         ctx.save();
-        ctx.strokeStyle = cBorder;
-        ctx.setLineDash([3, 4]);
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.moveTo(pad.left, yOpen);
-        ctx.lineTo(pad.left + plotW, yOpen);
-        ctx.stroke();
+        ctx.font = '10.5px system-ui, -apple-system, sans-serif';
+        ctx.textBaseline = 'middle';
+        for (let i = 0; i <= 3; i++) {
+          const frac = i / 3;
+          const val = yMax - frac * (yMax - yMin);
+          const y = pad.top + frac * plotH;
+          ctx.strokeStyle = cBorder;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(pad.left, y);
+          ctx.lineTo(pad.left + plotW, y);
+          ctx.stroke();
+          ctx.fillStyle = cMuted;
+          ctx.textAlign = 'left';
+          ctx.fillText(fmtPrice(val), pad.left + plotW + 5, y);
+        }
 
-        // Optional Avg Cost reference line if inside the visible price window
+        // Bottom time axis labels (4 evenly spaced ticks)
+        const spanMs = Math.max(1, lastC.ts - firstC.ts);
+        ctx.textBaseline = 'top';
+        [0, 0.33, 0.66, 1].forEach((f, idx) => {
+          const ci = Math.min(view.length - 1, Math.round(f * (view.length - 1)));
+          const x = xCenter(ci);
+          ctx.fillStyle = cMuted;
+          ctx.textAlign = idx === 0 ? 'left' : (idx === 3 ? 'right' : 'center');
+          ctx.fillText(formatAxisTs(view[ci].ts, activeChartTf, spanMs), idx === 0 ? pad.left : (idx === 3 ? pad.left + plotW : x), pad.top + plotH + 7);
+        });
+
+        // Avg Cost reference line if in visible price window
         if (isFinite(costPrice) && costPrice >= yMin && costPrice <= yMax) {
           const yCost = yAt(costPrice);
           ctx.strokeStyle = cWarn;
           ctx.setLineDash([4, 4]);
+          ctx.lineWidth = 1.2;
           ctx.beginPath();
           ctx.moveTo(pad.left, yCost);
           ctx.lineTo(pad.left + plotW, yCost);
           ctx.stroke();
           ctx.setLineDash([]);
           ctx.fillStyle = cWarn;
-          ctx.font = '11px system-ui, -apple-system, sans-serif';
           ctx.textAlign = 'left';
-          ctx.fillText(`Avg ${fmtPrice(costPrice)}`, pad.left + 4, Math.max(12, yCost - 5));
+          ctx.textBaseline = 'bottom';
+          ctx.fillText(`Avg ${fmtPrice(costPrice)}`, pad.left + 4, Math.max(14, yCost - 2));
+        }
+
+        // Highlighted ATH or ATL price line + date beacon if visible
+        const hl = store.highlight;
+        if (hl && isFinite(hl.price) && hl.price >= yMin && hl.price <= yMax) {
+          const yHl = yAt(hl.price);
+          const hlCol = hl.kind === 'ath' ? cUp : cDown;
+          ctx.strokeStyle = hlCol;
+          ctx.setLineDash([5, 3]);
+          ctx.lineWidth = 1.3;
+          ctx.beginPath();
+          ctx.moveTo(pad.left, yHl);
+          ctx.lineTo(pad.left + plotW, yHl);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle = hlCol;
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'bottom';
+          ctx.fillText(`${hl.kind.toUpperCase()} ${fmtPrice(hl.price)} (${formatShortDate(hl.dateIso)})`, pad.left + 4, Math.max(14, yHl - 3));
         }
         ctx.restore();
 
-        // Soft area gradient under price line
-        const grad = ctx.createLinearGradient(0, pad.top, 0, pad.top + plotH);
-        grad.addColorStop(0, isUp ? 'rgba(34, 197, 94, 0.24)' : 'rgba(244, 63, 94, 0.24)');
-        grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        // Render CANDLESTICKS or LINE
+        if (activeChartStyle === 'candles') {
+          const bodyW = Math.max(2, Math.min(14, stepX * 0.66));
+          view.forEach((k, i) => {
+            const cx = xCenter(i);
+            const bull = k.c >= k.o;
+            const col = bull ? cUp : cDown;
+            const yH = yAt(k.h);
+            const yL = yAt(k.l);
+            const yO = yAt(k.o);
+            const yC = yAt(k.c);
 
-        ctx.beginPath();
-        points.forEach((p, i) => {
-          const x = xAt(i);
-          const y = yAt(p[1]);
-          if (i === 0) ctx.moveTo(x, y);
-          else ctx.lineTo(x, y);
-        });
-        ctx.lineTo(xAt(points.length - 1), pad.top + plotH);
-        ctx.lineTo(xAt(0), pad.top + plotH);
-        ctx.closePath();
-        ctx.fillStyle = grad;
-        ctx.fill();
+            // Wick
+            ctx.strokeStyle = col;
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.moveTo(cx, yH);
+            ctx.lineTo(cx, yL);
+            ctx.stroke();
 
-        // Main smooth price line
-        ctx.beginPath();
-        points.forEach((p, i) => {
-          const x = xAt(i);
-          const y = yAt(p[1]);
-          if (i === 0) ctx.moveTo(x, y);
-          else ctx.lineTo(x, y);
-        });
-        ctx.strokeStyle = lineColor;
-        ctx.lineWidth = 2.2;
-        ctx.lineJoin = 'round';
-        ctx.lineCap = 'round';
-        ctx.stroke();
+            // Body
+            const topY = Math.min(yO, yC);
+            const bh = Math.max(1.6, Math.abs(yC - yO));
+            ctx.fillStyle = col;
+            ctx.fillRect(cx - bodyW / 2, topY, bodyW, bh);
+          });
+        } else {
+          // Soft area gradient
+          const grad = ctx.createLinearGradient(0, pad.top, 0, pad.top + plotH);
+          grad.addColorStop(0, isUp ? 'rgba(34, 197, 94, 0.24)' : 'rgba(244, 63, 94, 0.24)');
+          grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+          ctx.beginPath();
+          view.forEach((k, i) => {
+            const x = xCenter(i), y = yAt(k.c);
+            if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          });
+          ctx.lineTo(xCenter(view.length - 1), pad.top + plotH);
+          ctx.lineTo(xCenter(0), pad.top + plotH);
+          ctx.closePath();
+          ctx.fillStyle = grad;
+          ctx.fill();
 
-        // Crosshair / live dot
-        const ax = xAt(activeIdx);
-        const ay = yAt(activePt[1]);
-        if (hoverIdx !== null) {
+          // Smooth price line
+          ctx.beginPath();
+          view.forEach((k, i) => {
+            const x = xCenter(i), y = yAt(k.c);
+            if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          });
+          ctx.strokeStyle = lineColor;
+          ctx.lineWidth = 2.1;
+          ctx.lineJoin = 'round';
+          ctx.lineCap = 'round';
+          ctx.stroke();
+        }
+
+        // Highlight ATH/ATL exact candle vertical beacon if inside view
+        if (hl && hl.ts) {
+          let bestI = -1, bestDist = Infinity;
+          view.forEach((k, i) => {
+            const dist = Math.abs(k.ts - hl.ts);
+            if (dist < bestDist) { bestDist = dist; bestI = i; }
+          });
+          if (bestI >= 0 && bestDist <= 3 * 86_400_000) {
+            const bx = xCenter(bestI);
+            const by = yAt(hl.kind === 'ath' ? view[bestI].h : view[bestI].l);
+            const hlCol = hl.kind === 'ath' ? cUp : cDown;
+            ctx.save();
+            ctx.strokeStyle = hlCol;
+            ctx.setLineDash([2, 3]);
+            ctx.lineWidth = 1.2;
+            ctx.beginPath(); ctx.moveTo(bx, pad.top); ctx.lineTo(bx, pad.top + plotH); ctx.stroke();
+            ctx.restore();
+            ctx.beginPath(); ctx.arc(bx, by, 5.5, 0, Math.PI * 2); ctx.fillStyle = hlCol; ctx.fill();
+            ctx.beginPath(); ctx.arc(bx, by, 10, 0, Math.PI * 2); ctx.fillStyle = hl.kind === 'ath' ? 'rgba(34,197,94,0.28)' : 'rgba(244,63,94,0.28)'; ctx.fill();
+          }
+        }
+
+        // Active crosshair / live dot
+        const ax = xCenter(activeLocal);
+        const ay = yAt(activeK.c);
+        if (hoverLocal !== null) {
           ctx.save();
           ctx.strokeStyle = cMuted;
           ctx.setLineDash([2, 3]);
           ctx.lineWidth = 1;
-          ctx.beginPath();
-          ctx.moveTo(ax, pad.top);
-          ctx.lineTo(ax, pad.top + plotH);
-          ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(ax, pad.top); ctx.lineTo(ax, pad.top + plotH); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(pad.left, ay); ctx.lineTo(pad.left + plotW, ay); ctx.stroke();
           ctx.restore();
+          ctx.beginPath(); ctx.arc(ax, ay, 4, 0, Math.PI * 2); ctx.fillStyle = cFg; ctx.fill();
+        } else if (activeChartStyle === 'line') {
+          ctx.beginPath(); ctx.arc(ax, ay, 4, 0, Math.PI * 2); ctx.fillStyle = lineColor; ctx.fill();
+          ctx.beginPath(); ctx.arc(ax, ay, 8, 0, Math.PI * 2); ctx.fillStyle = isUp ? 'rgba(34,197,94,0.22)' : 'rgba(244,63,94,0.22)'; ctx.fill();
         }
-        ctx.beginPath();
-        ctx.arc(ax, ay, 4.2, 0, Math.PI * 2);
-        ctx.fillStyle = lineColor;
-        ctx.fill();
-        ctx.beginPath();
-        ctx.arc(ax, ay, 8, 0, Math.PI * 2);
-        ctx.fillStyle = isUp ? 'rgba(34, 197, 94, 0.22)' : 'rgba(244, 63, 94, 0.22)';
-        ctx.fill();
       }
 
-      function attachChartScrub(canvas, points, tf, costPrice) {
-        const handlePos = (clientX) => {
+      async function loadOlderHistoryForStore(canvas, store) {
+        if (!store || store.loadingOlder || store.noMoreOlder || !store.candles.length) return;
+        store.loadingOlder = true;
+        paintChartFromStore(canvas, store);
+        const oldestTs = store.candles[0].ts;
+        try {
+          const data = await fetchDirectOhlcSeries(canvas.dataset.cgId, canvas.dataset.symbol, activeChartTf, { beforeTs: oldestTs });
+          const older = (data.candles || []).filter((k) => k.ts < oldestTs);
+          if (older.length >= 2) {
+            const prevLen = store.candles.length;
+            store.candles = mergeCandlesUnique(older, store.candles);
+            const added = store.candles.length - prevLen;
+            store.endIdx = (store.endIdx ?? (prevLen - 1)) + added;
+            if (store.hoverIdx !== null) store.hoverIdx += added;
+          } else {
+            store.noMoreOlder = true;
+          }
+        } catch (_) {
+          store.noMoreOlder = true;
+        } finally {
+          store.loadingOlder = false;
+          if (canvas.isConnected) paintChartFromStore(canvas, store);
+        }
+      }
+
+      function attachChartInteractions(canvas, store) {
+        let dragging = false;
+        let movedPx = 0;
+        let startX = 0;
+        let startEndIdx = 0;
+
+        const inspectAtClientX = (clientX) => {
           const rect = canvas.getBoundingClientRect();
-          const rel = Math.max(0, Math.min(1, (clientX - rect.left) / Math.max(1, rect.width)));
-          const idx = Math.round(rel * (points.length - 1));
-          paintPriceCanvas(canvas, points, tf, costPrice, idx);
+          const padLeft = 6, padRight = 76;
+          const plotW = Math.max(1, rect.width - padLeft - padRight);
+          const rel = Math.max(0, Math.min(1, (clientX - rect.left - padLeft) / plotW));
+          const visCount = Math.max(12, Math.min(store.candles.length, store.visibleCount || 60));
+          const endIdx = Math.max(visCount - 1, Math.min(store.candles.length - 1, store.endIdx ?? (store.candles.length - 1)));
+          const startIdx = Math.max(0, endIdx - visCount + 1);
+          store.hoverIdx = Math.min(endIdx, startIdx + Math.round(rel * (endIdx - startIdx)));
+          paintChartFromStore(canvas, store);
         };
-        canvas.onmousemove = (e) => handlePos(e.clientX);
-        canvas.onmouseleave = () => paintPriceCanvas(canvas, points, tf, costPrice, null);
-        canvas.ontouchmove = (e) => { if (e.touches[0]) handlePos(e.touches[0].clientX); };
-        canvas.ontouchend = () => paintPriceCanvas(canvas, points, tf, costPrice, null);
+
+        canvas.onpointerdown = (e) => {
+          if (!store.candles || store.candles.length < 2) return;
+          dragging = true;
+          movedPx = 0;
+          startX = e.clientX;
+          startEndIdx = store.endIdx ?? (store.candles.length - 1);
+          try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+          if (activeDragMode === 'inspect') inspectAtClientX(e.clientX);
+        };
+
+        canvas.onpointermove = (e) => {
+          if (!store.candles || store.candles.length < 2) return;
+          if (!dragging) {
+            if (e.pointerType === 'mouse') inspectAtClientX(e.clientX);
+            return;
+          }
+          const dx = e.clientX - startX;
+          movedPx = Math.max(movedPx, Math.abs(dx));
+
+          if (activeDragMode === 'inspect') {
+            inspectAtClientX(e.clientX);
+            return;
+          }
+
+          // Pan smoothly: dragging right (dx > 0) reveals OLDER past candles on the left!
+          const rect = canvas.getBoundingClientRect();
+          const plotW = Math.max(120, rect.width - 82);
+          const visCount = Math.max(12, Math.min(store.candles.length, store.visibleCount || 60));
+          const candlesPerPx = visCount / plotW;
+          const shift = Math.round(dx * candlesPerPx);
+          const minEnd = Math.min(store.candles.length - 1, visCount - 1);
+          const nextEnd = Math.max(minEnd, Math.min(store.candles.length - 1, startEndIdx - shift));
+          if (nextEnd !== store.endIdx) {
+            store.endIdx = nextEnd;
+            store.hoverIdx = null;
+            paintChartFromStore(canvas, store);
+            const curStart = store.endIdx - visCount + 1;
+            if (curStart <= 12 && !store.loadingOlder && !store.noMoreOlder) {
+              loadOlderHistoryForStore(canvas, store);
+            }
+          }
+        };
+
+        const endDrag = (e) => {
+          if (!dragging) return;
+          dragging = false;
+          try { canvas.releasePointerCapture(e.pointerId); } catch (_) {}
+          // A clean tap in Pan mode inspects that candle (or clears if tapping outside)
+          if (activeDragMode === 'pan' && movedPx < 6) {
+            inspectAtClientX(e.clientX);
+          }
+        };
+        canvas.onpointerup = endDrag;
+        canvas.onpointercancel = endDrag;
+        canvas.onpointerleave = (e) => {
+          if (!dragging && e.pointerType === 'mouse') {
+            store.hoverIdx = null;
+            paintChartFromStore(canvas, store);
+          }
+        };
+
+        // Mouse wheel zoom
+        canvas.onwheel = (e) => {
+          if (!store.candles || store.candles.length < 16) return;
+          e.preventDefault();
+          const cur = store.visibleCount || 60;
+          const factor = e.deltaY > 0 ? 1.18 : 0.85;
+          store.visibleCount = Math.max(14, Math.min(Math.max(160, store.candles.length), Math.round(cur * factor)));
+          paintChartFromStore(canvas, store);
+        };
       }
 
-      async function hydrateCanvasChart(canvas) {
+      async function hydrateCanvasChart(canvas, jumpOpts = null) {
         if (!canvas || !canvas.isConnected) return;
         const cgId = canvas.dataset.cgId;
         const symbol = canvas.dataset.symbol;
-        const costRaw = canvas.dataset.cost;
-        const costPrice = costRaw !== '' ? parseFloat(costRaw) : null;
         const tf = activeChartTf;
-        const cacheKey = `${cgId}:${symbol}:${tf}`;
-        const ttl = tf === '1w' ? 240_000 : 50_000;
-        const cached = clientChartCache.get(cacheKey);
+        const key = `${cgId}:${symbol}:${tf}`;
+        const ttl = (tf === '1w' || tf === '1D_HIST') ? 240_000 : 50_000;
+        const existing = chartStores.get(key);
 
-        if (cached && (Date.now() - cached.fetchedAt) < ttl) {
-          paintPriceCanvas(canvas, cached.points, tf, costPrice, null);
-          attachChartScrub(canvas, cached.points, tf, costPrice);
+        if (!jumpOpts && existing && existing.candles.length >= 2 && (Date.now() - existing.fetchedAt) < ttl) {
+          paintChartFromStore(canvas, existing);
+          attachChartInteractions(canvas, existing);
           return;
         }
 
-        paintPriceCanvas(canvas, null, tf, costPrice, null);
+        paintChartFromStore(canvas, null);
         try {
-          const data = await fetchDirectChartSeries(cgId, symbol, tf);
+          const opts = jumpOpts ? { aroundTs: jumpOpts.ts } : {};
+          const data = await fetchDirectOhlcSeries(cgId, symbol, tf, opts);
           if (!canvas.isConnected) return;
-          if (Array.isArray(data.points) && data.points.length >= 2) {
-            clientChartCache.set(cacheKey, { points: data.points, source: data.source, fetchedAt: Date.now() });
-            paintPriceCanvas(canvas, data.points, tf, costPrice, null);
-            attachChartScrub(canvas, data.points, tf, costPrice);
+          if (Array.isArray(data.candles) && data.candles.length >= 2) {
+            const cfg = TF_CONFIG[tf] || TF_CONFIG['1d'];
+            const vis = Math.min(data.candles.length, cfg.defaultVisible);
+            let endIdx = data.candles.length - 1;
+            if (jumpOpts && jumpOpts.ts) {
+              // Center view around the jumped ATH/ATL date
+              let closest = 0, bestD = Infinity;
+              data.candles.forEach((k, i) => { const d = Math.abs(k.ts - jumpOpts.ts); if (d < bestD) { bestD = d; closest = i; } });
+              endIdx = Math.min(data.candles.length - 1, Math.max(vis - 1, closest + Math.floor(vis / 2)));
+            }
+            const store = {
+              candles: data.candles,
+              source: data.source,
+              fetchedAt: Date.now(),
+              visibleCount: vis,
+              endIdx,
+              hoverIdx: null,
+              loadingOlder: false,
+              noMoreOlder: false,
+              highlight: jumpOpts ? { kind: jumpOpts.kind, price: jumpOpts.price, dateIso: jumpOpts.dateIso, ts: jumpOpts.ts } : null
+            };
+            chartStores.set(key, store);
+            paintChartFromStore(canvas, store);
+            attachChartInteractions(canvas, store);
           } else {
+            const failedStore = { candles: [], failed: true };
+            paintChartFromStore(canvas, failedStore);
             const slot = canvas.dataset.priceCanvas;
             const deltaEl = document.querySelector(`[data-chart-delta="${slot}"]`);
-            if (deltaEl) deltaEl.textContent = 'Tap timeframe to retry';
-            const ctx = canvas.getContext('2d');
-            if (ctx) { ctx.clearRect(0, 0, canvas.width, canvas.height); }
+            if (deltaEl) deltaEl.textContent = 'Unavailable for date';
           }
-        } catch (_) { /* ignore */ }
+        } catch (_) {}
       }
 
       function renderDetailPane(coinId, sortedHoldings, rankMap, evaluatedAlerts) {
@@ -2494,7 +2937,7 @@
       }
 
       function openMobileDetailModal(coinId) {
-        selectedCoinId = coinId; detailEditMode = 'amount'; avgCostUnlocked = false; mobileDetailOpen = true;
+        selectedCoinId = coinId; if (activeChartTf === '1D_HIST') activeChartTf = '1d'; activeAthAtlPanel = null; detailEditMode = 'amount'; avgCostUnlocked = false; mobileDetailOpen = true;
         renderAll(false); document.getElementById('modal-detail').classList.remove('hidden');
       }
       function closeMobileDetailModal() { mobileDetailOpen = false; document.getElementById('modal-detail').classList.add('hidden'); }
@@ -3051,6 +3494,114 @@
           return;
         }
 
+        const styleBtn = e.target.closest('[data-chart-style]');
+        if (styleBtn) {
+          e.stopPropagation();
+          activeChartStyle = styleBtn.dataset.chartStyle === 'candles' ? 'candles' : 'line';
+          try { localStorage.setItem('rx_chart_style_v1', activeChartStyle); } catch (_) {}
+          renderAll(false);
+          return;
+        }
+
+        if (e.target.closest('[data-toggle-drag-mode]')) {
+          e.stopPropagation();
+          activeDragMode = activeDragMode === 'pan' ? 'inspect' : 'pan';
+          renderAll(false);
+          return;
+        }
+
+        const navBtn = e.target.closest('[data-chart-nav]');
+        if (navBtn) {
+          e.stopPropagation();
+          const act = navBtn.dataset.chartNav;
+          const slot = navBtn.dataset.slot;
+          const canvas = document.querySelector(`[data-price-canvas="${slot}"]`);
+          if (!canvas) return;
+          if (act === 'live') {
+            if (activeChartTf === '1D_HIST') {
+              activeChartTf = '1d';
+              renderAll(false);
+              return;
+            }
+            const store = chartStores.get(getChartKeyForCanvas(canvas));
+            if (store) {
+              store.endIdx = store.candles.length - 1;
+              store.hoverIdx = null;
+              store.highlight = null;
+              paintChartFromStore(canvas, store);
+            }
+            return;
+          }
+          const store = chartStores.get(getChartKeyForCanvas(canvas));
+          if (!store || store.candles.length < 2) return;
+          const vis = store.visibleCount || 60;
+          if (act === 'older') {
+            const step = Math.max(8, Math.round(vis * 0.45));
+            const minEnd = Math.min(store.candles.length - 1, vis - 1);
+            store.endIdx = Math.max(minEnd, (store.endIdx ?? (store.candles.length - 1)) - step);
+            store.hoverIdx = null;
+            paintChartFromStore(canvas, store);
+            if ((store.endIdx - vis + 1) <= 15 && !store.loadingOlder && !store.noMoreOlder) {
+              loadOlderHistoryForStore(canvas, store);
+            }
+          } else if (act === 'zoomin') {
+            store.visibleCount = Math.max(14, Math.round(vis * 0.72));
+            paintChartFromStore(canvas, store);
+          } else if (act === 'zoomout') {
+            store.visibleCount = Math.min(Math.max(160, store.candles.length), Math.round(vis * 1.38));
+            paintChartFromStore(canvas, store);
+            if ((store.endIdx - store.visibleCount + 1) <= 10 && !store.loadingOlder && !store.noMoreOlder) {
+              loadOlderHistoryForStore(canvas, store);
+            }
+          }
+          return;
+        }
+
+        const extBtn = e.target.closest('[data-toggle-extreme]');
+        if (extBtn) {
+          e.stopPropagation();
+          const kind = extBtn.dataset.toggleExtreme;
+          const cgId = extBtn.dataset.extremeCg;
+          activeAthAtlPanel = (activeAthAtlPanel === kind) ? null : kind;
+          renderAll(false);
+          if (activeAthAtlPanel && cgId && !athAtlCache[cgId.toLowerCase()]) {
+            ensureAthAtl(cgId).then(() => renderAll(false));
+          }
+          return;
+        }
+
+        const jumpBtn = e.target.closest('[data-jump-hist]');
+        if (jumpBtn) {
+          e.stopPropagation();
+          const kind = jumpBtn.dataset.jumpHist;
+          const ts = parseInt(jumpBtn.dataset.jumpTs, 10);
+          const price = parseFloat(jumpBtn.dataset.jumpPrice);
+          const dateIso = jumpBtn.dataset.jumpDate;
+          if (!isFinite(ts)) return;
+          activeChartTf = '1D_HIST';
+          document.querySelectorAll('[data-chart-tf]').forEach((b) => b.setAttribute('data-active', 'false'));
+          const canvases = [...document.querySelectorAll('[data-price-canvas]')].filter((c) => c.offsetParent !== null);
+          canvases.forEach((c) => hydrateCanvasChart(c, { kind, ts, price, dateIso }));
+          showToast(kind === 'ath' ? 'Jumped to All-Time High' : 'Jumped to All-Time Low', `Showing daily candles around ${formatLongDate(dateIso)}. Drag left/right to explore.`, 'pri');
+          return;
+        }
+
+        const alertAtBtn = e.target.closest('[data-alert-at-price]');
+        if (alertAtBtn) {
+          e.stopPropagation();
+          const targetCoin = alertAtBtn.dataset.alertAtPrice;
+          const priceVal = parseFloat(alertAtBtn.dataset.alertPriceVal);
+          const dir = alertAtBtn.dataset.alertDir || 'above';
+          const note = alertAtBtn.dataset.alertNote || '';
+          openAlertModal(targetCoin);
+          setAlertModalMode('price');
+          document.getElementById('alert-direction').value = dir;
+          if (isFinite(priceVal)) document.getElementById('alert-value').value = Number(priceVal.toPrecision(7));
+          document.getElementById('alert-note').value = note;
+          updateAlertPreview();
+          return;
+        }
+
         const tfBtn = e.target.closest('[data-chart-tf]');
         if (tfBtn) {
           e.stopPropagation();
@@ -3122,7 +3673,8 @@
         const selectCoinEl = e.target.closest('[data-select-coin]');
         if (selectCoinEl) {
           selectedCoinId = selectCoinEl.dataset.selectCoin;
-          detailEditMode = 'amount'; avgCostUnlocked = false;
+          if (activeChartTf === '1D_HIST') activeChartTf = '1d';
+          activeAthAtlPanel = null; detailEditMode = 'amount'; avgCostUnlocked = false;
           if (window.innerWidth < 1024 || activeNav !== 'home') openMobileDetailModal(selectedCoinId);
           else renderAll(false);
         }
