@@ -196,6 +196,16 @@
     .badge-warn { background-color: color-mix(in srgb, var(--warning) 18%, transparent); color: var(--warning); }
     .badge-pri { background-color: color-mix(in srgb, var(--primary) 16%, transparent); color: var(--primary); }
     .badge-muted { background-color: color-mix(in srgb, var(--foreground) 8%, transparent); color: var(--muted-foreground); }
+    .rx-price-pill-up {
+      background-color: color-mix(in srgb, var(--success) 13%, var(--card));
+      border: 1px solid color-mix(in srgb, var(--success) 34%, transparent);
+      color: var(--foreground);
+    }
+    .rx-price-pill-down {
+      background-color: color-mix(in srgb, var(--error) 11%, var(--card));
+      border: 1px solid color-mix(in srgb, var(--error) 30%, transparent);
+      color: var(--foreground);
+    }
     .rx-input {
       background-color: color-mix(in srgb, var(--foreground) 5%, var(--background));
       color: var(--foreground);
@@ -1906,10 +1916,11 @@
                     <span class="num text-[11px] font-medium px-1.5 rounded-full badge-muted shrink-0">#${rank}</span>
                     ${hasHit ? `<span class="text-[11px] font-semibold px-1.5 rounded-full badge-warn shrink-0">Hit</span>` : ''}
                   </div>
-                  <div class="text-xs text-[var(--muted-foreground)] num truncate mt-0.5">
-                    ${fmtQty(h.qty)} ${escapeHtml(h.symbol)} · ${fmtPrice(h.currentPrice)}
+                  <div class="flex items-center gap-1.5 mt-1 flex-wrap">
+                    <span class="num text-xs font-bold px-2 py-0.5 rounded-lg ${h.currentPrice >= h.costPrice ? 'rx-price-pill-up' : 'rx-price-pill-down'}">${fmtPrice(h.currentPrice)}</span>
+                    <span class="text-xs text-[var(--muted-foreground)] num truncate">${fmtQty(h.qty)} ${escapeHtml(h.symbol)}</span>
                   </div>
-                  <div class="flex items-center gap-2 text-xs text-[var(--muted-foreground)] num mt-0.5 flex-wrap">
+                  <div class="flex items-center gap-2 text-xs text-[var(--muted-foreground)] num mt-1 flex-wrap">
                     <span>Avg ${fmtPrice(h.costPrice)}</span>
                     <span>·</span>
                     <span class="mask-val" style="color:${pctColor};">${fmtSignedUsd(h.profit)}</span>
