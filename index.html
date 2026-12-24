@@ -459,9 +459,15 @@
             <button type="button" class="rx-pill rounded-full px-3 py-1 text-xs" data-pfilter="loss" data-active="false">Down</button>
             <button type="button" class="rx-pill rounded-full px-3 py-1 text-xs" data-pfilter="triggered" data-active="false">Alert Hit</button>
           </div>
-          <button id="btn-auto-pct-sort" type="button" class="rx-glass-btn rounded-full px-2.5 py-1 text-xs font-medium inline-flex items-center gap-1 shrink-0" title="Auto-ordered live by % profit (click to flip)">
-            <span id="auto-pct-label">% Profit ▼</span>
-          </button>
+          <select id="portfolio-sort-select" class="rx-glass-btn rounded-full pl-2.5 pr-2 py-1 text-xs font-medium shrink-0 cursor-pointer outline-none" aria-label="Sort portfolio coins" title="Sort portfolio holdings">
+            <option value="pct_desc">% Profit ▼</option>
+            <option value="pct_asc">% Loss ▼</option>
+            <option value="usd_profit_desc">$ Profit ▼</option>
+            <option value="usd_loss_desc">$ Loss ▼</option>
+            <option value="val_desc">Value High ▼</option>
+            <option value="val_asc">Smallest Coin ▲</option>
+            <option value="alpha_asc">Name A–Z</option>
+          </select>
         </div>
 
         <!-- THE REVOLUT X ROUNDED PORTFOLIO SHEET -->
@@ -1176,7 +1182,7 @@
       let privacyMasked = localStorage.getItem(PRIVACY_KEY) === '1';
       let activeNav = 'home';
       let portfolioFilter = 'all';
-      let pctSortDesc = true;
+      let portfolioSort = localStorage.getItem('rx_portfolio_sort_v1') || 'pct_desc';
       let searchQuery = '';
       let alertFilter = 'all';
       let alertCoinFilter = 'ALL';
@@ -2550,9 +2556,18 @@
 
       function getSortedComputedHoldings() {
         const list = state.holdings.map(computeHolding);
-        list.sort((a, b) => pctSortDesc
-          ? (b.pnlPct - a.pnlPct || b.currentValue - a.currentValue)
-          : (a.pnlPct - b.pnlPct || b.currentValue - a.currentValue));
+        list.sort((a, b) => {
+          switch (portfolioSort) {
+            case 'pct_asc':         return (a.pnlPct - b.pnlPct) || (b.currentValue - a.currentValue);
+            case 'usd_profit_desc': return (b.profit - a.profit) || (b.pnlPct - a.pnlPct);
+            case 'usd_loss_desc':   return (a.profit - b.profit) || (a.pnlPct - b.pnlPct);
+            case 'val_desc':        return (b.currentValue - a.currentValue) || (b.pnlPct - a.pnlPct);
+            case 'val_asc':         return (a.currentValue - b.currentValue) || (a.pnlPct - b.pnlPct);
+            case 'alpha_asc':       return String(a.name || a.symbol).localeCompare(String(b.name || b.symbol));
+            case 'pct_desc':
+            default:                return (b.pnlPct - a.pnlPct) || (b.currentValue - a.currentValue);
+          }
+        });
         return list;
       }
 
@@ -2865,7 +2880,8 @@
         }
 
         document.getElementById('dock-alerts-label').textContent = triggeredUnacked.length > 0 ? `Alerts (${triggeredUnacked.length})` : 'Alerts';
-        document.getElementById('auto-pct-label').textContent = pctSortDesc ? '% Profit ▼' : '% Profit ▲';
+        const sortSel = document.getElementById('portfolio-sort-select');
+        if (sortSel && document.activeElement !== sortSel && sortSel.value !== portfolioSort) sortSel.value = portfolioSort;
 
         document.getElementById('sound-icon').innerHTML = state.soundEnabled
           ? `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>`
@@ -4811,7 +4827,11 @@
         if (state.soundEnabled) playChime();
       });
       document.getElementById('rx-search').addEventListener('input', (e) => { if (mobileDetailOpen) closeMobileDetailModal(); searchQuery = e.target.value; renderAll(false); });
-      document.getElementById('btn-auto-pct-sort').addEventListener('click', () => { pctSortDesc = !pctSortDesc; renderAll(false); });
+      document.getElementById('portfolio-sort-select').addEventListener('change', (e) => {
+        portfolioSort = e.target.value || 'pct_desc';
+        try { localStorage.setItem('rx_portfolio_sort_v1', portfolioSort); } catch (_) {}
+        renderAll(false);
+      });
       document.querySelectorAll('[data-pfilter]').forEach((btn) => btn.addEventListener('click', () => {
         portfolioFilter = btn.dataset.pfilter;
         document.querySelectorAll('[data-pfilter]').forEach((b) => b.setAttribute('data-active', b === btn ? 'true' : 'false'));
