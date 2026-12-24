@@ -227,6 +227,25 @@
       -webkit-box-orient: vertical;
       overflow: hidden;
     }
+    .badge-delist {
+      background-color: var(--error);
+      color: #ffffff;
+    }
+    .rx-delist-chip {
+      border: 1px solid color-mix(in srgb, var(--error) 50%, transparent);
+      color: var(--error);
+      background-color: color-mix(in srgb, var(--error) 10%, transparent);
+    }
+    .rx-delist-chip[data-active="true"] {
+      background-color: var(--error);
+      border-color: var(--error);
+      color: #ffffff;
+      font-weight: 600;
+    }
+    .rx-delist-watch {
+      background-color: color-mix(in srgb, var(--error) 7%, var(--card));
+      border: 1px solid color-mix(in srgb, var(--error) 35%, var(--border));
+    }
     .rx-input {
       background-color: color-mix(in srgb, var(--foreground) 5%, var(--background));
       color: var(--foreground);
@@ -621,18 +640,101 @@
       </div>
       <div id="intel-cards-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
     </section>
+
+    <!-- ================================================================ -->
+    <!-- VIEW 5: CRYPTO NEWS HUB + PORTFOLIO DELIST WATCH                 -->
+    <!-- ================================================================ -->
+    <section id="view-news" class="hidden space-y-4">
+      <div class="rx-sheet p-4 sm:p-5 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-lg font-bold tracking-tight">Crypto News Hub</h2>
+            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">Live headlines, custom search, and exchange delisting alerts.</p>
+          </div>
+          <button type="button" id="btn-news-hub-refresh" class="rx-pill rounded-full px-3 py-1.5 text-xs font-medium shrink-0 inline-flex items-center gap-1" title="Refresh news">
+            <span aria-hidden="true">↻</span><span id="news-hub-age">Live</span>
+          </button>
+        </div>
+
+        <form id="form-news-search" class="flex items-center gap-2">
+          <div class="relative flex-1 min-w-0">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" class="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--muted-foreground)] pointer-events-none" aria-hidden="true">
+              <circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            <input id="news-hub-search" type="search" autocomplete="off" placeholder="Search coin, exchange, or &quot;delist&quot;..." class="rx-input w-full rounded-full pl-9 pr-8 py-2 text-xs sm:text-sm" />
+            <button type="button" id="btn-news-search-clear" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] w-5 h-5 rounded-full flex items-center justify-center" aria-label="Clear news search">✕</button>
+          </div>
+          <button type="submit" class="rx-btn-primary rounded-full px-4 py-2 text-xs font-semibold shrink-0">Search</button>
+        </form>
+
+        <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5 whitespace-nowrap">
+          <button type="button" class="rx-pill rounded-full px-3 py-1.5 text-xs shrink-0" data-news-tag="all" data-active="true">All Crypto</button>
+          <button type="button" class="rx-delist-chip rounded-full px-3 py-1.5 text-xs shrink-0" data-news-tag="delist" data-active="false">⚠ Delisting</button>
+          <button type="button" class="rx-pill rounded-full px-3 py-1.5 text-xs shrink-0" data-news-tag="mycoins" data-active="false">My Coins</button>
+          <button type="button" class="rx-pill rounded-full px-3 py-1.5 text-xs shrink-0" data-news-tag="btceth" data-active="false">BTC &amp; ETH</button>
+          <button type="button" class="rx-pill rounded-full px-3 py-1.5 text-xs shrink-0" data-news-tag="revolut" data-active="false">Revolut</button>
+        </div>
+      </div>
+
+      <!-- IDEA 2: PORTFOLIO DELIST WATCH (Shown when Delisting tag or delist search is active) -->
+      <div id="news-delist-watch" class="hidden rx-delist-watch rounded-[22px] p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <div class="flex items-center gap-1.5">
+            <span class="px-2 py-0.5 rounded-full badge-delist text-[11px] font-bold">⚠ DELIST WATCH</span>
+            <span class="text-xs font-semibold">Check Your Coins &amp; Exchanges</span>
+          </div>
+          <span id="news-delist-status" class="text-[11px] text-[var(--muted-foreground)]">Auto-flags your holdings</span>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <select id="news-delist-coin" class="rx-input flex-1 min-w-0 rounded-full px-3 py-2 text-xs font-medium" aria-label="Pick a coin to check for delisting news"></select>
+          <button type="button" id="btn-news-delist-coin" class="rx-btn-primary rounded-full px-3.5 py-2 text-xs font-semibold shrink-0">Check Coin</button>
+        </div>
+
+        <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5 whitespace-nowrap">
+          <button type="button" class="rx-pill rounded-full px-2.5 py-1 text-[11px] font-medium shrink-0" data-delist-ex="all" data-active="true">All Exchanges</button>
+          <button type="button" class="rx-pill rounded-full px-2.5 py-1 text-[11px] font-medium shrink-0" data-delist-ex="revolut" data-active="false">Revolut X</button>
+          <button type="button" class="rx-pill rounded-full px-2.5 py-1 text-[11px] font-medium shrink-0" data-delist-ex="coinbase" data-active="false">Coinbase</button>
+          <button type="button" class="rx-pill rounded-full px-2.5 py-1 text-[11px] font-medium shrink-0" data-delist-ex="binance" data-active="false">Binance</button>
+          <button type="button" class="rx-pill rounded-full px-2.5 py-1 text-[11px] font-medium shrink-0" data-delist-ex="kraken" data-active="false">Kraken / OKX</button>
+        </div>
+
+        <div id="news-delist-summary" class="hidden rounded-2xl px-3.5 py-2.5 text-xs"></div>
+      </div>
+
+      <!-- NEWS FEED RESULTS -->
+      <div class="rx-sheet p-4 sm:p-5 space-y-3">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <div id="news-hub-feed-title" class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Latest Crypto Headlines</div>
+          <a id="news-hub-more-link" href="https://news.google.com/search?q=crypto+news&hl=en-US&gl=US&ceid=US:en" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-[var(--primary)] hover:underline no-underline">More on Google News ↗</a>
+        </div>
+        <div id="news-hub-list" class="space-y-1"></div>
+        <div id="news-hub-footer" class="pt-2 border-t border-[color-mix(in_srgb,var(--foreground)_7%,transparent)] flex items-center justify-between gap-2 text-[11px] text-[var(--muted-foreground)]">
+          <span id="news-hub-source-note">Free live feeds · 15m cache</span>
+          <span>Tap any headline to read</span>
+        </div>
+      </div>
+    </section>
   </div>
 
   <!-- REVOLUT X FLOATING BOTTOM PILL NAVIGATION BAR -->
-  <nav class="fixed rx-dock-safe left-1/2 -translate-x-1/2 z-40 rx-bottom-dock rounded-full p-1.5 flex items-center gap-1 w-[min(94vw,430px)]" aria-label="Bottom Navigation">
-    <button type="button" class="rx-dock-item flex-1 py-2 px-2 flex flex-col items-center justify-center gap-0.5 text-xs" data-nav="home" data-active="true">
+  <nav class="fixed rx-dock-safe left-1/2 -translate-x-1/2 z-40 rx-bottom-dock rounded-full p-1.5 flex items-center gap-0.5 sm:gap-1 w-[min(96vw,450px)]" aria-label="Bottom Navigation">
+    <button type="button" class="rx-dock-item flex-1 py-2 px-1 sm:px-2 flex flex-col items-center justify-center gap-0.5 text-[11px] sm:text-xs" data-nav="home" data-active="true">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
         <path d="M6.5 4h6.2c3.3 0 5.5 1.8 5.5 4.7 0 2.1-1.2 3.7-3.2 4.3L18.6 20h-3.4l-3.2-6.4H9.6V20H6.5V4zm3.1 2.7v4.4h3c1.5 0 2.4-.8 2.4-2.2s-.9-2.2-2.4-2.2h-3z"/>
       </svg>
       <span>Home</span>
     </button>
 
-    <button type="button" class="rx-dock-item flex-1 py-2 px-2 flex flex-col items-center justify-center gap-0.5 text-xs" data-nav="alerts" data-active="false">
+    <button type="button" class="rx-dock-item flex-1 py-2 px-1 sm:px-2 flex flex-col items-center justify-center gap-0.5 text-[11px] sm:text-xs" data-nav="news" data-active="false">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/>
+        <path d="M10 6h8"/><path d="M10 10h8"/><path d="M10 14h5"/>
+      </svg>
+      <span>News</span>
+    </button>
+
+    <button type="button" class="rx-dock-item flex-1 py-2 px-1 sm:px-2 flex flex-col items-center justify-center gap-0.5 text-[11px] sm:text-xs" data-nav="alerts" data-active="false">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
         <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
@@ -640,7 +742,7 @@
       <span id="dock-alerts-label">Alerts</span>
     </button>
 
-    <button type="button" class="rx-dock-item flex-1 py-2 px-2 flex flex-col items-center justify-center gap-0.5 text-xs" data-nav="growth" data-active="false">
+    <button type="button" class="rx-dock-item flex-1 py-2 px-1 sm:px-2 flex flex-col items-center justify-center gap-0.5 text-[11px] sm:text-xs" data-nav="growth" data-active="false">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/>
         <polyline points="16 7 22 7 22 13"/>
@@ -648,7 +750,7 @@
       <span>Growth</span>
     </button>
 
-    <button type="button" class="rx-dock-item flex-1 py-2 px-2 flex flex-col items-center justify-center gap-0.5 text-xs" data-nav="intel" data-active="false">
+    <button type="button" class="rx-dock-item flex-1 py-2 px-1 sm:px-2 flex flex-col items-center justify-center gap-0.5 text-[11px] sm:text-xs" data-nav="intel" data-active="false">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <circle cx="12" cy="12" r="9"/>
         <line x1="12" y1="16" x2="12" y2="12"/>
@@ -1445,7 +1547,38 @@
         }
       }
 
-      function normalizeNewsItems(rawList, defaultSource) {
+      function isDelistingHeadline(title) {
+        return /\b(delist(?:ed|ing|s)?|de-list(?:ed|ing)?|remov(?:ed|ing)\s+(?:from|support|trading|pairs?)|halt(?:ed|ing)\s+trading|suspend(?:ed|ing)\s+trading|terminat(?:ed|ing)\s+trading|cease\s+trading|offboard(?:ed|ing)?)\b/i.test(String(title || ''));
+      }
+
+      const AMBIGUOUS_SHORT_SYMBOLS = new Set(['W', 'IP', 'OP', 'AI', 'ATH', 'A8', 'HIGH', 'FARM', 'WAL', 'BTC', 'ETH']);
+
+      function findMatchingHoldingsInHeadline(title) {
+        const txt = String(title || '');
+        if (!txt || !Array.isArray(state?.holdings) || state.holdings.length === 0) return [];
+        const lower = txt.toLowerCase();
+        const matches = [];
+        for (const h of state.holdings) {
+          const sym = String(h.symbol || '').toUpperCase().trim();
+          const name = String(h.name || '').trim();
+          let hit = false;
+          if (name.length >= 4 && lower.includes(name.toLowerCase())) {
+            hit = true;
+          } else if (sym && !AMBIGUOUS_SHORT_SYMBOLS.has(sym) && sym.length >= 3) {
+            const esc = sym.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            const rx = new RegExp(`(?:\\$|\\b)${esc}\\b`, 'i');
+            if (rx.test(txt)) hit = true;
+          } else if (sym) {
+            const esc = sym.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            const rx = new RegExp(`(?:\\$|\\()${esc}(?:\\)|\\b)`, 'i');
+            if (rx.test(txt)) hit = true;
+          }
+          if (hit) matches.push({ id: h.id, symbol: sym || h.id, name: name || sym });
+        }
+        return matches.slice(0, 2);
+      }
+
+      function normalizeNewsItems(rawList, defaultSource, maxItems = 5) {
         const seen = new Set();
         const out = [];
         for (const row of rawList || []) {
@@ -1463,14 +1596,15 @@
             title,
             url,
             source: split.source.slice(0, 28),
-            ts: parseNewsTimestamp(row.pubDate || row.publishedAt || row.date || row.ts)
+            ts: parseNewsTimestamp(row.pubDate || row.publishedAt || row.date || row.ts),
+            isDelist: isDelistingHeadline(title)
           });
         }
         out.sort((a, b) => (b.ts || 0) - (a.ts || 0));
-        return out.slice(0, 5);
+        return out.slice(0, maxItems);
       }
 
-      async function fetchNewsViaRss2Json(rssUrl, fallbackSource) {
+      async function fetchNewsViaRss2Json(rssUrl, fallbackSource, maxItems = 5) {
         const endpoint = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(rssUrl)}`;
         const data = await fetchJsonWithTimeout(endpoint, 7500);
         if (!data || data.status !== 'ok' || !Array.isArray(data.items)) return [];
@@ -1481,13 +1615,14 @@
             source: (it.author && it.author.length <= 28 ? it.author : '') || fallbackSource,
             pubDate: it.pubDate
           })),
-          fallbackSource
+          fallbackSource,
+          maxItems
         );
       }
 
-      async function fetchNewsViaCryptoCv(symbol, name) {
+      async function fetchNewsViaCryptoCv(symbol, name, maxItems = 5) {
         const q = String(name || symbol || 'bitcoin').replace(/[^\w.\-\s]/g, '').trim();
-        const data = await fetchJsonWithTimeout(`https://cryptocurrency.cv/api/search?q=${encodeURIComponent(q)}&limit=12`, 7500);
+        const data = await fetchJsonWithTimeout(`https://cryptocurrency.cv/api/search?q=${encodeURIComponent(q)}&limit=${Math.max(12, maxItems * 2)}`, 7500);
         const list = Array.isArray(data?.articles) ? data.articles : (Array.isArray(data) ? data : []);
         return normalizeNewsItems(
           list.map((it) => ({
@@ -1496,7 +1631,8 @@
             source: it.source || it.sourceName || 'Crypto News',
             pubDate: it.pubDate || it.publishedAt || it.date
           })),
-          'Crypto News'
+          'Crypto News',
+          maxItems
         );
       }
 
@@ -1513,15 +1649,15 @@
           const attempts = [
             {
               label: 'Bing News',
-              run: () => fetchNewsViaRss2Json(`https://www.bing.com/news/search?q=${encodeURIComponent(query)}&format=rss&mkt=en-US`, 'Bing News')
+              run: () => fetchNewsViaRss2Json(`https://www.bing.com/news/search?q=${encodeURIComponent(query)}&format=rss&mkt=en-US`, 'Bing News', 5)
             },
             {
               label: 'Google News',
-              run: () => fetchNewsViaRss2Json(`https://news.google.com/rss/search?q=${encodeURIComponent(query)}&hl=en-US&gl=US&ceid=US:en`, 'Google News')
+              run: () => fetchNewsViaRss2Json(`https://news.google.com/rss/search?q=${encodeURIComponent(query)}&hl=en-US&gl=US&ceid=US:en`, 'Google News', 5)
             },
             {
               label: 'Crypto News',
-              run: () => fetchNewsViaCryptoCv(symbol, name)
+              run: () => fetchNewsViaCryptoCv(symbol, name, 5)
             }
           ];
 
@@ -1567,6 +1703,7 @@
               ${cached.items.map((art) => `
                 <a href="${escapeHtml(art.url)}" target="_blank" rel="noopener noreferrer" class="rx-news-row">
                   <div class="min-w-0 flex-1">
+                    ${art.isDelist ? '<div class="mb-1"><span class="px-1.5 py-0.5 rounded badge-delist text-[10px] font-bold tracking-wide">⚠ DELIST</span></div>' : ''}
                     <div class="text-xs sm:text-sm font-semibold leading-snug rx-news-title text-[var(--foreground)]">${escapeHtml(art.title)}</div>
                     <div class="flex items-center gap-1.5 mt-1 text-[11px] text-[var(--muted-foreground)] flex-wrap">
                       <span class="px-1.5 py-0.5 rounded-md badge-muted font-medium leading-none">${escapeHtml(art.source)}</span>
@@ -1624,6 +1761,341 @@
             }
           });
         });
+      }
+
+      // =========================================================================
+      // 2D. CRYPTO NEWS HUB + PORTFOLIO DELIST WATCH (Bottom Nav News Tab)
+      // =========================================================================
+      let newsHubTag = 'all';       // 'all' | 'delist' | 'mycoins' | 'btceth' | 'revolut'
+      let newsHubSearch = '';
+      let newsDelistEx = 'all';     // 'all' | 'revolut' | 'coinbase' | 'binance' | 'kraken' | 'coin'
+      let newsDelistCoinId = '';
+      const hubNewsCache = new Map();
+      const hubNewsInFlight = new Map();
+
+      function syncNewsDelistCoinSelect() {
+        const sel = document.getElementById('news-delist-coin');
+        if (!sel) return;
+        const prev = newsDelistCoinId || sel.value;
+        const holdings = getSortedComputedHoldings();
+        const opts = [
+          `<option value="">Pick one of your ${holdings.length} coins…</option>`,
+          ...holdings.map((h) => `<option value="${escapeHtml(h.id)}">${escapeHtml(h.name)} (${escapeHtml(h.symbol)})</option>`),
+          `<option value="MKT:BTC">Bitcoin (BTC)</option>`,
+          `<option value="MKT:ETH">Ethereum (ETH)</option>`
+        ];
+        sel.innerHTML = opts.join('');
+        if (prev && [...sel.options].some((o) => o.value === prev)) sel.value = prev;
+      }
+
+      function resolveNewsHubConfig() {
+        const rawSearch = newsHubSearch.trim();
+        if (rawSearch) {
+          const isDelistQuery = isDelistingHeadline(rawSearch) || /\bdelist/i.test(rawSearch);
+          return {
+            key: `SEARCH:${rawSearch.toLowerCase()}`,
+            query: /\bcrypto|bitcoin|eth|revolut|binance|coinbase|kraken|okx|token|coin\b/i.test(rawSearch) ? rawSearch : `${rawSearch} crypto`,
+            cvQuery: rawSearch,
+            title: `Search · "${rawSearch}"`,
+            preferDelist: isDelistQuery,
+            showDelistWatch: newsHubTag === 'delist' || isDelistQuery,
+            checkedCoinLabel: ''
+          };
+        }
+
+        if (newsHubTag === 'delist') {
+          if (newsDelistEx === 'coin' && newsDelistCoinId) {
+            let label = newsDelistCoinId;
+            let qBase = newsDelistCoinId;
+            if (newsDelistCoinId === 'MKT:BTC') { label = 'Bitcoin (BTC)'; qBase = 'Bitcoin BTC'; }
+            else if (newsDelistCoinId === 'MKT:ETH') { label = 'Ethereum (ETH)'; qBase = 'Ethereum ETH'; }
+            else {
+              const h = state.holdings.find((x) => x.id === newsDelistCoinId);
+              if (h) {
+                label = `${h.name} (${h.symbol})`;
+                qBase = buildCoinNewsQuery(h.symbol, h.name).replace(/\bcrypto\b/i, '').trim();
+              }
+            }
+            return {
+              key: `DELIST:COIN:${newsDelistCoinId}`,
+              query: `${qBase} delisting OR delisted crypto`,
+              cvQuery: `${label.split(' ')[0]} delist`,
+              title: `Delist Check · ${label}`,
+              preferDelist: true,
+              showDelistWatch: true,
+              checkedCoinLabel: label
+            };
+          }
+          const exMap = {
+            all:      { title: 'Delisting Alerts · All Exchanges', query: 'crypto token delisting exchange', cv: 'delist' },
+            revolut:  { title: 'Delisting Alerts · Revolut X',     query: 'Revolut crypto delisting OR delisted', cv: 'Revolut delist' },
+            coinbase: { title: 'Delisting Alerts · Coinbase',      query: 'Coinbase crypto delisting OR suspending trading', cv: 'Coinbase delist' },
+            binance:  { title: 'Delisting Alerts · Binance',       query: 'Binance crypto delisting token', cv: 'Binance delist' },
+            kraken:   { title: 'Delisting Alerts · Kraken & OKX',  query: 'Kraken OR OKX crypto delisting', cv: 'delisting' }
+          };
+          const ex = exMap[newsDelistEx] || exMap.all;
+          return {
+            key: `DELIST:EX:${newsDelistEx}`,
+            query: ex.query,
+            cvQuery: ex.cv,
+            title: ex.title,
+            preferDelist: true,
+            showDelistWatch: true,
+            checkedCoinLabel: ''
+          };
+        }
+
+        if (newsHubTag === 'mycoins') {
+          const top = getSortedComputedHoldings().slice(0, 6);
+          const names = top.map((h) => h.name).filter(Boolean);
+          const query = names.length > 0 ? `${names.slice(0, 4).join(' OR ')} crypto` : 'Bitcoin Ethereum altcoin crypto';
+          return {
+            key: `TAG:MYCOINS:${names.slice(0, 4).join(',').toLowerCase()}`,
+            query,
+            cvQuery: names[0] || 'crypto',
+            title: names.length > 0 ? `My Coins News (${top.slice(0, 4).map((h) => h.symbol).join(', ')})` : 'My Coins News',
+            preferDelist: false,
+            showDelistWatch: false,
+            checkedCoinLabel: '',
+            multiHoldings: top.slice(0, 3)
+          };
+        }
+
+        if (newsHubTag === 'btceth') {
+          return {
+            key: 'TAG:BTCETH',
+            query: 'Bitcoin Ethereum crypto market news',
+            cvQuery: 'Bitcoin',
+            title: 'Bitcoin & Ethereum Headlines',
+            preferDelist: false,
+            showDelistWatch: false,
+            checkedCoinLabel: ''
+          };
+        }
+
+        if (newsHubTag === 'revolut') {
+          return {
+            key: 'TAG:REVOLUT',
+            query: 'Revolut crypto OR "Revolut X"',
+            cvQuery: 'Revolut',
+            title: 'Revolut & Revolut X News',
+            preferDelist: false,
+            showDelistWatch: false,
+            checkedCoinLabel: ''
+          };
+        }
+
+        return {
+          key: 'TAG:ALL',
+          query: 'cryptocurrency Bitcoin Ethereum altcoins market news',
+          cvQuery: 'crypto',
+          title: 'Latest Crypto Headlines',
+          preferDelist: false,
+          showDelistWatch: false,
+          checkedCoinLabel: ''
+        };
+      }
+
+      async function fetchHubNews(cfg, force = false) {
+        const cached = hubNewsCache.get(cfg.key);
+        if (!force && cached && (Date.now() - cached.fetchedAt) < NEWS_CACHE_TTL_MS && cached.items.length > 0) {
+          return cached;
+        }
+        if (!force && hubNewsInFlight.has(cfg.key)) return hubNewsInFlight.get(cfg.key);
+
+        const prom = (async () => {
+          let merged = [];
+          const sourcesUsed = [];
+
+          // For "My Coins", run up to 3 lightweight parallel queries on top holdings for richer coin-specific coverage
+          if (Array.isArray(cfg.multiHoldings) && cfg.multiHoldings.length > 0) {
+            const batches = await Promise.all(
+              cfg.multiHoldings.map((h) => fetchCoinNews(h.id, h.symbol, h.name, force).catch(() => null))
+            );
+            batches.forEach((b) => {
+              if (b && Array.isArray(b.items)) {
+                merged.push(...b.items);
+                if (b.source && !sourcesUsed.includes(b.source)) sourcesUsed.push(b.source);
+              }
+            });
+          }
+
+          if (merged.length < 6) {
+            const attempts = [
+              {
+                label: 'Bing News',
+                run: () => fetchNewsViaRss2Json(`https://www.bing.com/news/search?q=${encodeURIComponent(cfg.query)}&format=rss&mkt=en-US`, 'Bing News', 12)
+              },
+              {
+                label: 'Crypto News',
+                run: () => fetchNewsViaCryptoCv(cfg.cvQuery, cfg.cvQuery, 12)
+              },
+              {
+                label: 'Google News',
+                run: () => fetchNewsViaRss2Json(`https://news.google.com/rss/search?q=${encodeURIComponent(cfg.query)}&hl=en-US&gl=US&ceid=US:en`, 'Google News', 12)
+              }
+            ];
+
+            for (const att of attempts) {
+              try {
+                const rows = await att.run();
+                if (rows.length > 0) {
+                  merged.push(...rows);
+                  if (!sourcesUsed.includes(att.label)) sourcesUsed.push(att.label);
+                  // In delisting mode, combine Bing + Crypto News so real delist articles bubble to the top
+                  if (!cfg.preferDelist && merged.length >= 6) break;
+                  if (cfg.preferDelist && sourcesUsed.length >= 2) break;
+                }
+              } catch (_) { /* continue fallback */ }
+            }
+          }
+
+          // Deduplicate and rank
+          const seen = new Set();
+          const unique = [];
+          for (const it of merged) {
+            const k = it.title.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 48);
+            if (!k || seen.has(k)) continue;
+            seen.add(k);
+            unique.push({ ...it, isDelist: Boolean(it.isDelist || isDelistingHeadline(it.title)) });
+          }
+
+          unique.sort((a, b) => {
+            if (cfg.preferDelist && a.isDelist !== b.isDelist) return a.isDelist ? -1 : 1;
+            return (b.ts || 0) - (a.ts || 0);
+          });
+
+          const finalItems = unique.slice(0, 12);
+          const entry = {
+            items: finalItems,
+            source: sourcesUsed.join(' + ') || 'Live Feeds',
+            fetchedAt: Date.now(),
+            error: finalItems.length === 0 ? 'No matching headlines loaded right now. Try Google News below.' : null
+          };
+          hubNewsCache.set(cfg.key, entry);
+          return entry;
+        })();
+
+        hubNewsInFlight.set(cfg.key, prom);
+        try { return await prom; } finally { hubNewsInFlight.delete(cfg.key); }
+      }
+
+      function renderNewsHubView(forceFetch = false) {
+        syncNewsDelistCoinSelect();
+        const cfg = resolveNewsHubConfig();
+
+        // Sync tag pills & exchange pills
+        document.querySelectorAll('[data-news-tag]').forEach((b) => {
+          b.setAttribute('data-active', (!newsHubSearch.trim() && b.dataset.newsTag === newsHubTag) ? 'true' : 'false');
+        });
+        document.querySelectorAll('[data-delist-ex]').forEach((b) => {
+          b.setAttribute('data-active', (newsDelistEx === b.dataset.delistEx) ? 'true' : 'false');
+        });
+        const clearBtn = document.getElementById('btn-news-search-clear');
+        if (clearBtn) clearBtn.classList.toggle('hidden', !newsHubSearch.trim());
+
+        const delistBox = document.getElementById('news-delist-watch');
+        if (delistBox) delistBox.classList.toggle('hidden', !cfg.showDelistWatch);
+
+        const titleEl = document.getElementById('news-hub-feed-title');
+        if (titleEl) titleEl.textContent = cfg.title;
+
+        const moreEl = document.getElementById('news-hub-more-link');
+        const gNewsUrl = `https://news.google.com/search?q=${encodeURIComponent(cfg.query)}&hl=en-US&gl=US&ceid=US:en`;
+        if (moreEl) moreEl.href = gNewsUrl;
+
+        const listEl = document.getElementById('news-hub-list');
+        const ageEl = document.getElementById('news-hub-age');
+        const noteEl = document.getElementById('news-hub-source-note');
+        const summaryEl = document.getElementById('news-delist-summary');
+        const statusEl = document.getElementById('news-delist-status');
+
+        const cached = hubNewsCache.get(cfg.key);
+        const isFresh = !forceFetch && cached && (Date.now() - cached.fetchedAt) < NEWS_CACHE_TTL_MS && cached.items.length > 0;
+
+        if (!isFresh) {
+          if (ageEl) ageEl.textContent = 'Loading…';
+          if (summaryEl) summaryEl.classList.add('hidden');
+          if (listEl) {
+            listEl.innerHTML = `
+              <div class="space-y-3 py-2">
+                <div class="h-4 rounded-full w-11/12 animate-pulse" style="background-color:color-mix(in srgb, var(--foreground) 10%, transparent);"></div>
+                <div class="h-3 rounded-full w-2/5 animate-pulse" style="background-color:color-mix(in srgb, var(--foreground) 7%, transparent);"></div>
+                <div class="h-4 rounded-full w-10/12 animate-pulse mt-3" style="background-color:color-mix(in srgb, var(--foreground) 10%, transparent);"></div>
+                <div class="h-3 rounded-full w-1/3 animate-pulse" style="background-color:color-mix(in srgb, var(--foreground) 7%, transparent);"></div>
+                <div class="h-4 rounded-full w-9/12 animate-pulse mt-3" style="background-color:color-mix(in srgb, var(--foreground) 10%, transparent);"></div>
+              </div>`;
+          }
+          fetchHubNews(cfg, forceFetch).then(() => {
+            if (activeNav === 'news') renderNewsHubView(false);
+          });
+          return;
+        }
+
+        if (ageEl) ageEl.textContent = formatNewsAge(cached.fetchedAt);
+        if (noteEl) noteEl.textContent = `Via ${cached.source} · 15m cache`;
+
+        const delistHits = cached.items.filter((a) => a.isDelist);
+        const holdingHits = cached.items.filter((a) => findMatchingHoldingsInHeadline(a.title).length > 0);
+        if (statusEl) {
+          statusEl.textContent = delistHits.length > 0
+            ? `${delistHits.length} delist hit${delistHits.length > 1 ? 's' : ''}${holdingHits.length ? ` · ${holdingHits.length} match your coins` : ''}`
+            : 'Auto-flags your holdings';
+        }
+
+        if (summaryEl) {
+          if (cfg.checkedCoinLabel) {
+            summaryEl.classList.remove('hidden');
+            if (delistHits.length > 0) {
+              summaryEl.className = 'rounded-2xl px-3.5 py-2.5 text-xs flex items-center justify-between gap-2 flex-wrap';
+              summaryEl.style.backgroundColor = 'color-mix(in srgb, var(--error) 14%, var(--card))';
+              summaryEl.style.border = '1px solid color-mix(in srgb, var(--error) 40%, transparent)';
+              summaryEl.innerHTML = `<span class="font-semibold" style="color:var(--error);">⚠ Found ${delistHits.length} delisting headline${delistHits.length > 1 ? 's' : ''} mentioning ${escapeHtml(cfg.checkedCoinLabel)}.</span><a href="${escapeHtml(gNewsUrl)}" target="_blank" rel="noopener noreferrer" class="font-semibold text-[var(--primary)] hover:underline no-underline">Verify on Google News ↗</a>`;
+            } else {
+              summaryEl.className = 'rounded-2xl px-3.5 py-2.5 text-xs flex items-center justify-between gap-2 flex-wrap';
+              summaryEl.style.backgroundColor = 'color-mix(in srgb, var(--success) 13%, var(--card))';
+              summaryEl.style.border = '1px solid color-mix(in srgb, var(--success) 35%, transparent)';
+              summaryEl.innerHTML = `<span class="font-semibold" style="color:var(--success);">✓ No recent delisting headlines found for ${escapeHtml(cfg.checkedCoinLabel)}.</span><a href="${escapeHtml(gNewsUrl)}" target="_blank" rel="noopener noreferrer" class="font-semibold text-[var(--primary)] hover:underline no-underline">Double-check on Google News ↗</a>`;
+            }
+          } else {
+            summaryEl.classList.add('hidden');
+          }
+        }
+
+        if (!listEl) return;
+        if (cached.items.length === 0) {
+          listEl.innerHTML = `
+            <div class="py-5 text-center space-y-2">
+              <div class="text-xs text-[var(--muted-foreground)]">${escapeHtml(cached.error || 'No headlines matched that search.')}</div>
+              <a href="${escapeHtml(gNewsUrl)}" target="_blank" rel="noopener noreferrer" class="rx-btn-primary inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold no-underline">Open live Google News ↗</a>
+            </div>`;
+          return;
+        }
+
+        listEl.innerHTML = `<div class="divide-y divide-[color-mix(in_srgb,var(--foreground)_7%,transparent)]">` +
+          cached.items.map((art) => {
+            const matchedHoldings = findMatchingHoldingsInHeadline(art.title);
+            const badges = [];
+            if (art.isDelist) {
+              badges.push(`<span class="px-1.5 py-0.5 rounded badge-delist text-[10px] font-bold tracking-wide leading-none">⚠ DELIST</span>`);
+            }
+            matchedHoldings.forEach((mh) => {
+              badges.push(`<span class="px-1.5 py-0.5 rounded badge-warn text-[10px] font-bold tracking-wide leading-none">YOUR COIN · ${escapeHtml(mh.symbol)}</span>`);
+            });
+            return `
+              <a href="${escapeHtml(art.url)}" target="_blank" rel="noopener noreferrer" class="rx-news-row">
+                <div class="min-w-0 flex-1">
+                  ${badges.length ? `<div class="flex items-center gap-1.5 mb-1 flex-wrap">${badges.join('')}</div>` : ''}
+                  <div class="text-xs sm:text-sm font-semibold leading-snug rx-news-title text-[var(--foreground)]">${escapeHtml(art.title)}</div>
+                  <div class="flex items-center gap-1.5 mt-1 text-[11px] text-[var(--muted-foreground)] flex-wrap">
+                    <span class="px-1.5 py-0.5 rounded-md badge-muted font-medium leading-none">${escapeHtml(art.source)}</span>
+                    <span>· ${escapeHtml(formatNewsAge(art.ts))}</span>
+                  </div>
+                </div>
+                <span class="text-xs text-[var(--primary)] font-semibold shrink-0 mt-0.5" aria-hidden="true">↗</span>
+              </a>`;
+          }).join('') +
+        `</div>`;
       }
 
       function isCandleSeriesConsistent(candles, refPrice) {
@@ -3524,13 +3996,16 @@
       // 6. MODALS & ACTIONS
       // =========================================================================
       function switchNav(nav) {
+        if (mobileDetailOpen) closeMobileDetailModal();
         activeNav = nav;
         document.querySelectorAll('[data-nav]').forEach((b) => b.setAttribute('data-active', b.dataset.nav === nav ? 'true' : 'false'));
         document.getElementById('view-home').classList.toggle('hidden', nav !== 'home');
+        document.getElementById('view-news').classList.toggle('hidden', nav !== 'news');
         document.getElementById('view-alerts').classList.toggle('hidden', nav !== 'alerts');
         document.getElementById('view-growth').classList.toggle('hidden', nav !== 'growth');
         document.getElementById('view-intel').classList.toggle('hidden', nav !== 'intel');
         if (nav === 'growth') { const s = getSortedComputedHoldings(); renderGrowthView(s, getPctRankMap(s)); }
+        if (nav === 'news') renderNewsHubView(false);
       }
 
       function openMobileDetailModal(coinId) {
@@ -3740,6 +4215,72 @@
       document.querySelectorAll('[data-nav]').forEach((btn) => btn.addEventListener('click', () => switchNav(btn.dataset.nav)));
       document.getElementById('btn-top-growth').addEventListener('click', () => { closeMobileDetailModal(); switchNav('growth'); });
       document.getElementById('btn-top-bell').addEventListener('click', () => { closeMobileDetailModal(); switchNav('alerts'); });
+
+      // News Hub + Portfolio Delist Watch listeners
+      document.getElementById('form-news-search').addEventListener('submit', (e) => {
+        e.preventDefault();
+        newsHubSearch = document.getElementById('news-hub-search').value.trim();
+        renderNewsHubView(false);
+      });
+      document.getElementById('news-hub-search').addEventListener('input', (e) => {
+        const val = e.target.value;
+        document.getElementById('btn-news-search-clear').classList.toggle('hidden', !val.trim());
+        if (!val.trim() && newsHubSearch) {
+          newsHubSearch = '';
+          renderNewsHubView(false);
+        }
+      });
+      document.getElementById('btn-news-search-clear').addEventListener('click', () => {
+        newsHubSearch = '';
+        const inp = document.getElementById('news-hub-search');
+        inp.value = '';
+        inp.focus();
+        renderNewsHubView(false);
+      });
+      document.querySelectorAll('[data-news-tag]').forEach((btn) => btn.addEventListener('click', () => {
+        newsHubTag = btn.dataset.newsTag;
+        newsHubSearch = '';
+        document.getElementById('news-hub-search').value = '';
+        if (newsHubTag === 'delist' && newsDelistEx === 'coin' && !newsDelistCoinId) newsDelistEx = 'all';
+        renderNewsHubView(false);
+      }));
+      document.querySelectorAll('[data-delist-ex]').forEach((btn) => btn.addEventListener('click', () => {
+        newsHubTag = 'delist';
+        newsHubSearch = '';
+        document.getElementById('news-hub-search').value = '';
+        newsDelistCoinId = '';
+        const sel = document.getElementById('news-delist-coin');
+        if (sel) sel.value = '';
+        newsDelistEx = btn.dataset.delistEx;
+        renderNewsHubView(false);
+      }));
+      document.getElementById('btn-news-delist-coin').addEventListener('click', () => {
+        const sel = document.getElementById('news-delist-coin');
+        const val = sel.value;
+        if (!val) {
+          showToast('Pick a Coin', 'Select any coin from the dropdown to run a delisting check.', 'pri');
+          return;
+        }
+        newsHubTag = 'delist';
+        newsHubSearch = '';
+        document.getElementById('news-hub-search').value = '';
+        newsDelistCoinId = val;
+        newsDelistEx = 'coin';
+        renderNewsHubView(false);
+      });
+      document.getElementById('news-delist-coin').addEventListener('change', (e) => {
+        const val = e.target.value;
+        if (!val) return;
+        newsHubTag = 'delist';
+        newsHubSearch = '';
+        document.getElementById('news-hub-search').value = '';
+        newsDelistCoinId = val;
+        newsDelistEx = 'coin';
+        renderNewsHubView(false);
+      });
+      document.getElementById('btn-news-hub-refresh').addEventListener('click', () => {
+        renderNewsHubView(true);
+      });
       function updatePinUi() {
         const hasPin = Boolean(localStorage.getItem(PIN_KEY));
         document.getElementById('pin-status-text').textContent = hasPin ? 'Active — required when opening app' : 'Not set — open directly';
