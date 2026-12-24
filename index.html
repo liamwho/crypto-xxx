@@ -157,13 +157,17 @@
       color: var(--foreground);
       font-weight: 600;
     }
+    .rx-no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
+    .rx-no-scrollbar::-webkit-scrollbar { display: none; }
     .rx-pill {
       border: 1px solid color-mix(in srgb, var(--foreground) 11%, transparent);
       background-color: color-mix(in srgb, var(--card) 70%, transparent);
       color: var(--muted-foreground);
       transition: all 0.15s ease;
     }
-    .rx-pill:hover { color: var(--foreground); }
+    @media (hover: hover) {
+      .rx-pill:hover { color: var(--foreground); }
+    }
     .rx-pill[data-active="true"] {
       background-color: var(--foreground);
       border-color: var(--foreground);
@@ -232,9 +236,9 @@
       color: #ffffff;
     }
     .rx-delist-chip {
-      border: 1px solid color-mix(in srgb, var(--error) 50%, transparent);
-      color: var(--error);
-      background-color: color-mix(in srgb, var(--error) 10%, transparent);
+      border: 1px solid color-mix(in srgb, var(--error) 65%, transparent);
+      color: color-mix(in srgb, var(--error) 88%, var(--foreground));
+      background-color: color-mix(in srgb, var(--error) 14%, transparent);
     }
     .rx-delist-chip[data-active="true"] {
       background-color: var(--error);
@@ -458,7 +462,7 @@
 
         <!-- Auto % Profit Sort Bar + Filter Chips -->
         <div class="flex items-center justify-between gap-2 px-1">
-          <div class="flex items-center gap-1.5 overflow-x-auto whitespace-nowrap py-0.5">
+          <div class="flex items-center gap-1.5 overflow-x-auto rx-no-scrollbar whitespace-nowrap py-0.5">
             <button type="button" class="rx-pill rounded-full px-3 py-1 text-xs" data-pfilter="all" data-active="true" id="pill-filter-all">All</button>
             <button type="button" class="rx-pill rounded-full px-3 py-1 text-xs" data-pfilter="profit" data-active="false">In Profit</button>
             <button type="button" class="rx-pill rounded-full px-3 py-1 text-xs" data-pfilter="loss" data-active="false">Down</button>
@@ -552,7 +556,7 @@
       </div>
 
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 px-1">
-        <div class="flex items-center gap-1.5 overflow-x-auto whitespace-nowrap">
+        <div class="flex items-center gap-1.5 overflow-x-auto rx-no-scrollbar whitespace-nowrap">
           <button type="button" class="rx-pill rounded-full px-3 py-1 text-xs" data-afilter="all" data-active="true">All</button>
           <button type="button" class="rx-pill rounded-full px-3 py-1 text-xs" data-afilter="triggered" data-active="false">Triggered</button>
           <button type="button" class="rx-pill rounded-full px-3 py-1 text-xs" data-afilter="btceth" data-active="false">BTC &amp; ETH</button>
@@ -801,13 +805,13 @@
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" class="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--muted-foreground)] pointer-events-none" aria-hidden="true">
               <circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
             </svg>
-            <input id="news-hub-search" type="search" autocomplete="off" placeholder="Search coin, exchange, or &quot;delist&quot;..." class="rx-input w-full rounded-full pl-9 pr-8 py-2 text-xs sm:text-sm" />
+            <input id="news-hub-search" type="search" autocomplete="off" placeholder="Search coin or delist..." class="rx-input w-full rounded-full pl-9 pr-8 py-2 text-xs sm:text-sm" />
             <button type="button" id="btn-news-search-clear" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] w-5 h-5 rounded-full flex items-center justify-center" aria-label="Clear news search">✕</button>
           </div>
           <button type="submit" class="rx-btn-primary rounded-full px-4 py-2 text-xs font-semibold shrink-0">Search</button>
         </form>
 
-        <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5 whitespace-nowrap">
+        <div class="flex items-center gap-1.5 overflow-x-auto rx-no-scrollbar pb-0.5 whitespace-nowrap">
           <button type="button" class="rx-pill rounded-full px-3 py-1.5 text-xs shrink-0" data-news-tag="mycoins" data-active="true">My Coins</button>
           <button type="button" class="rx-delist-chip rounded-full px-3 py-1.5 text-xs shrink-0" data-news-tag="delist" data-active="false">⚠ Delisting</button>
           <button type="button" class="rx-pill rounded-full px-3 py-1.5 text-xs shrink-0" data-news-tag="all" data-active="false">All Crypto</button>
@@ -836,12 +840,12 @@
           <span id="news-delist-status" class="text-[11px] text-[var(--muted-foreground)]">Your coins ranked first</span>
         </div>
 
-        <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5 whitespace-nowrap">
-          <button type="button" class="rx-pill rounded-full px-2.5 py-1 text-[11px] font-medium shrink-0" data-delist-ex="all" data-active="true">All Exchanges</button>
-          <button type="button" class="rx-pill rounded-full px-2.5 py-1 text-[11px] font-medium shrink-0" data-delist-ex="revolut" data-active="false">Revolut X</button>
-          <button type="button" class="rx-pill rounded-full px-2.5 py-1 text-[11px] font-medium shrink-0" data-delist-ex="coinbase" data-active="false">Coinbase</button>
-          <button type="button" class="rx-pill rounded-full px-2.5 py-1 text-[11px] font-medium shrink-0" data-delist-ex="binance" data-active="false">Binance</button>
-          <button type="button" class="rx-pill rounded-full px-2.5 py-1 text-[11px] font-medium shrink-0" data-delist-ex="kraken" data-active="false">Kraken / OKX</button>
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <button type="button" class="rx-pill rounded-full px-2.5 py-1.5 text-[11px] font-medium" data-delist-ex="all" data-active="true">All</button>
+          <button type="button" class="rx-pill rounded-full px-2.5 py-1.5 text-[11px] font-medium" data-delist-ex="revolut" data-active="false">Revolut X</button>
+          <button type="button" class="rx-pill rounded-full px-2.5 py-1.5 text-[11px] font-medium" data-delist-ex="coinbase" data-active="false">Coinbase</button>
+          <button type="button" class="rx-pill rounded-full px-2.5 py-1.5 text-[11px] font-medium" data-delist-ex="binance" data-active="false">Binance</button>
+          <button type="button" class="rx-pill rounded-full px-2.5 py-1.5 text-[11px] font-medium" data-delist-ex="kraken" data-active="false">Kraken / OKX</button>
         </div>
 
         <div id="news-delist-summary" class="hidden rounded-2xl px-3.5 py-2.5 text-xs"></div>
@@ -1200,8 +1204,8 @@
     </div>
   </div>
 
-  <!-- Toast Container -->
-  <div id="toast-container" class="fixed top-20 right-4 z-50 flex flex-col gap-2 max-w-sm w-[calc(100vw-2rem)] pointer-events-none"></div>
+  <!-- Toast Container (Bottom-anchored above nav dock, never blocks header or buttons) -->
+  <div id="toast-container" class="fixed left-1/2 -translate-x-1/2 z-[90] flex flex-col items-center gap-1.5 max-w-xs w-[calc(100vw-2rem)] pointer-events-none" style="bottom: calc(5.2rem + env(safe-area-inset-bottom));"></div>
 
   <script>
     (function () {
@@ -1214,6 +1218,17 @@
       const COIN_INTEL = {
         BTC:   { category: 'Layer 1 / Store of Value', chain: 'Bitcoin', supply: '~19.9M / 21M max', riskTier: 'Core Benchmark', website: 'https://bitcoin.org/', domain: 'bitcoin.org', overview: 'Decentralized digital currency and store-of-value network capped permanently at 21M BTC.', utility: 'Global settlement asset and institutional treasury reserve.', catalyst: 'ETF inflows and macro liquidity cycles.', risk: 'Macro rate sensitivity and risk-off drawdowns.' },
         ETH:   { category: 'Layer 1 / Smart Contracts', chain: 'Ethereum', supply: '~122.3M ETH', riskTier: 'Core Large-Cap', website: 'https://ethereum.org/', domain: 'ethereum.org', overview: 'Leading smart-contract blockchain powering DeFi, stablecoins, and Ethereum L2 rollups.', utility: 'Gas, blob settlement fees, and Proof-of-Stake staking.', catalyst: 'Institutional tokenization and L2 scaling upgrades.', risk: 'L1 fee compression and high-speed L1 competition.' },
+        SOL:   { category: 'Layer 1 / Smart Contracts', chain: 'Solana', supply: '~490M+ SOL', riskTier: 'Large-Cap L1', website: 'https://solana.com/', domain: 'solana.com', overview: 'High-throughput Layer 1 blockchain built for fast consumer apps, DEX trading, DePIN, and low-fee payments.', utility: 'Transaction fees, Proof-of-Stake staking, and ecosystem collateral.', catalyst: 'Firedancer client upgrade, consumer apps, and institutional adoption.', risk: 'Network congestion spikes and L1 competition.' },
+        RENDER:{ category: 'AI / DePIN GPU Compute', chain: 'Solana', supply: '~517M / 644M max', riskTier: 'Mid-Cap AI/DePIN', website: 'https://rendernetwork.com/', domain: 'rendernetwork.com', overview: 'Decentralized GPU rendering and AI compute marketplace connecting idle GPU providers with creators and studios.', utility: 'Burn-and-mint compute payments and node incentives.', catalyst: 'AI video, 3D rendering demand, and DePIN compute growth.', risk: 'Competition from hyperscalers and AI sector volatility.' },
+        LINK:  { category: 'Oracle / Interoperability', chain: 'Ethereum / Cross-Chain', supply: '1B max', riskTier: 'Large-Cap Infra', website: 'https://chain.link/', domain: 'chain.link', overview: 'Industry-standard decentralized oracle network securing DeFi price feeds and institutional CCIP cross-chain messaging.', utility: 'Oracle fees, staking security, and CCIP settlement.', catalyst: 'RWA tokenization and bank CCIP integrations.', risk: 'Token unlock schedules and competing oracle networks.' },
+        XRP:   { category: 'Layer 1 / Cross-Border Payments', chain: 'XRP Ledger', supply: '100B max', riskTier: 'Large-Cap L1', website: 'https://xrpl.org/', domain: 'xrpl.org', overview: 'Fast, low-cost settlement ledger designed for institutional cross-border liquidity and tokenized assets.', utility: 'Bridge currency, ledger fees, and DEX liquidity.', catalyst: 'Institutional payment rails and RLUSD adoption.', risk: 'Escrow supply releases and regulatory headlines.' },
+        SUI:   { category: 'Layer 1 / Move Smart Contracts', chain: 'Sui', supply: '10B max', riskTier: 'Mid/Large-Cap L1', website: 'https://sui.io/', domain: 'sui.io', overview: 'Object-centric Move Layer 1 delivering parallel execution, sub-second finality, and consumer Web3 UX.', utility: 'Gas fees, staking, and storage fund deposits.', catalyst: 'DeFi TVL growth and gaming/consumer launches.', risk: 'Monthly token unlocks and L1 competition.' },
+        ADA:   { category: 'Layer 1 / Smart Contracts', chain: 'Cardano', supply: '45B max', riskTier: 'Large-Cap L1', website: 'https://cardano.org/', domain: 'cardano.org', overview: 'Research-driven Proof-of-Stake Layer 1 focused on formal verification, on-chain governance, and sustainability.', utility: 'Staking delegation, governance voting, and network fees.', catalyst: 'Voltaire governance and Hydra/partner-chain scaling.', risk: 'Slower DeFi liquidity growth vs rival L1s.' },
+        DOGE:  { category: 'Meme / Payment Coin', chain: 'Dogecoin', supply: 'Inflationary (~5B/yr)', riskTier: 'Large-Cap Meme', website: 'https://dogecoin.com/', domain: 'dogecoin.com', overview: 'Original Proof-of-Work meme cryptocurrency with high liquidity, broad retail recognition, and tipping/payment culture.', utility: 'Peer-to-peer transfers and high-beta market sentiment proxy.', catalyst: 'Retail inflows and payment/ETF headlines.', risk: 'Sentiment-driven drawdowns and ongoing issuance.' },
+        PEPE:  { category: 'Meme Coin', chain: 'Ethereum', supply: '420.69T max', riskTier: 'High-Beta Meme', website: 'https://www.pepe.vip/', domain: 'pepe.vip', overview: 'Community-driven Ethereum meme token with deep CEX/DEX liquidity and zero transaction tax.', utility: 'High-beta Ethereum ecosystem sentiment asset.', catalyst: 'Risk-on altcoin rotations and retail momentum.', risk: 'Extreme volatility with no protocol revenue.' },
+        AVAX:  { category: 'Layer 1 / Subnets', chain: 'Avalanche', supply: '720M max', riskTier: 'Large-Cap L1', website: 'https://www.avax.network/', domain: 'avax.network', overview: 'Multi-chain Layer 1 enabling customizable institutional and gaming L1 subnets with fast finality.', utility: 'Fee burning, validator staking, and subnet creation.', catalyst: 'Institutional RWA subnets and Avalanche9000 upgrades.', risk: 'Cross-L1 liquidity fragmentation.' },
+        TAO:   { category: 'AI / Decentralized ML', chain: 'Bittensor', supply: '21M max', riskTier: 'Mid-Cap AI', website: 'https://bittensor.com/', domain: 'bittensor.com', overview: 'Decentralized AI network rewarding specialized machine-learning subnets for inference, data, and compute.', utility: 'Subnet staking, validator emissions, and AI marketplace access.', catalyst: 'dTAO subnet adoption and decentralized AI demand.', risk: 'High volatility and subnet emission dynamics.' },
+        HBAR:  { category: 'Layer 1 / Enterprise DLT', chain: 'Hedera', supply: '50B max', riskTier: 'Large-Cap L1', website: 'https://hedera.com/', domain: 'hedera.com', overview: 'Hashgraph-powered public network governed by global enterprises for high-throughput tokenization and consensus.', utility: 'Fixed-USD network fees and native staking.', catalyst: 'Enterprise RWA, supply-chain, and AI provenance deployments.', risk: 'Treasury unlocks and DeFi TVL competition.' },
         GIGA:  { category: 'Memecoin', chain: 'Solana (SPL)', supply: '~9.3B circ / 10B max', riskTier: 'High Beta / Meme', website: 'https://www.gigachadsolana.com/', domain: 'gigachadsolana.com', overview: 'Community-driven Solana memecoin inspired by the viral Gigachad meme, backed by strong social mindshare, brand merchandise ties, and major exchange listings.', utility: 'Cultural/community token with deep DEX & CEX liquidity; no protocol cash flows or governance rights.', catalyst: 'Solana memecoin rotations, viral social momentum, and broader retail risk-on cycles.', risk: 'Purely sentiment-driven valuation with sharp drawdowns when meme liquidity rotates out.' },
         BONK:  { category: 'Memecoin / Ecosystem', chain: 'Solana (SPL)', supply: '~88T max (periodic burns)', riskTier: 'High Beta / Meme', website: 'https://bonkcoin.com/', domain: 'bonkcoin.com', overview: 'Solana’s flagship community dog coin launched in Dec 2022 via ecosystem-wide airdrops; evolved into Solana’s social utility layer integrated across wallets, bots (BONKbot), and DeFi apps.', utility: 'Ecosystem tipping, trading-bot buy-and-burn mechanics, DeFi liquidity incentives, and community governance.', catalyst: 'High-beta proxy for Solana ecosystem activity plus recurring community token burn campaigns.', risk: 'Large circulating supply and heavy correlation to Solana meme-sector sentiment swings.' },
         HIGH:  { category: 'Metaverse & Commerce', chain: 'Ethereum & BNB Chain', supply: '100M max supply', riskTier: 'Speculative / Small-Cap', website: 'https://www.highstreet.market/', domain: 'highstreet.market', overview: 'Commerce-centered VR metaverse blending Web3 gaming with “phygital” retail products and branded virtual real estate inside Highstreet World.', utility: 'In-world marketplace purchases, virtual land/home access, staking, and DAO governance.', catalyst: 'Consumer brand partnerships, VR/spatial computing adoption, and renewed metaverse gaming interest.', risk: 'Metaverse sector remains out of favor with lower active user retention and thinner liquidity.' },
@@ -1765,20 +1780,59 @@
         return out.slice(0, maxItems);
       }
 
+      function parseRssXmlItems(xmlText, fallbackSource, maxItems = 10) {
+        try {
+          const doc = new DOMParser().parseFromString(xmlText, 'text/xml');
+          const nodes = [...doc.querySelectorAll('item')];
+          if (!nodes.length) return [];
+          const rows = nodes.map((n) => ({
+            title: n.querySelector('title')?.textContent?.trim() || '',
+            url: n.querySelector('link')?.textContent?.trim() || n.querySelector('guid')?.textContent?.trim() || '',
+            source: n.querySelector('source')?.textContent?.trim() || n.getElementsByTagName('News:Source')[0]?.textContent?.trim() || fallbackSource,
+            pubDate: n.querySelector('pubDate')?.textContent?.trim() || ''
+          }));
+          return normalizeNewsItems(rows, fallbackSource, maxItems);
+        } catch (_) {
+          return [];
+        }
+      }
+
       async function fetchNewsViaRss2Json(rssUrl, fallbackSource, maxItems = 5) {
-        const endpoint = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(rssUrl)}`;
-        const data = await fetchJsonWithTimeout(endpoint, 7500);
-        if (!data || data.status !== 'ok' || !Array.isArray(data.items)) return [];
-        return normalizeNewsItems(
-          data.items.map((it) => ({
-            title: it.title,
-            url: it.link || it.guid,
-            source: (it.author && it.author.length <= 28 ? it.author : '') || fallbackSource,
-            pubDate: it.pubDate
-          })),
-          fallbackSource,
-          maxItems
-        );
+        try {
+          const endpoint = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(rssUrl)}`;
+          const data = await fetchJsonWithTimeout(endpoint, 5000);
+          if (data && data.status === 'ok' && Array.isArray(data.items) && data.items.length > 0) {
+            const parsed = normalizeNewsItems(
+              data.items.map((it) => ({
+                title: it.title,
+                url: it.link || it.guid,
+                source: (it.author && it.author.length <= 28 ? it.author : '') || fallbackSource,
+                pubDate: it.pubDate
+              })),
+              fallbackSource,
+              maxItems
+            );
+            if (parsed.length > 0) return parsed;
+          }
+        } catch (_) { /* fall through to AllOrigins XML backup */ }
+
+        // CORS XML RSS backup (never stalls when rss2json hits 429 burst limit)
+        try {
+          const ctrl = new AbortController();
+          const t = setTimeout(() => ctrl.abort(), 6000);
+          try {
+            const res = await fetch(`https://api.allorigins.win/raw?url=${encodeURIComponent(rssUrl)}`, { signal: ctrl.signal });
+            if (res.ok) {
+              const xml = await res.text();
+              if (xml && xml.includes('<item')) {
+                return parseRssXmlItems(xml, fallbackSource, maxItems);
+              }
+            }
+          } finally {
+            clearTimeout(t);
+          }
+        } catch (_) { /* ignore */ }
+        return [];
       }
 
       async function fetchNewsViaCryptoCv(symbol, name, maxItems = 5) {
@@ -2042,7 +2096,7 @@
             showDelistWatch: false,
             checkedCoinLabel: '',
             selectedCoin: null,
-            multiHoldings: top.slice(0, 3)
+            multiHoldings: top.slice(0, 1)
           };
         }
 
@@ -2204,7 +2258,7 @@
       }
 
       function renderNewsHubView(forceFetch = false) {
-        renderMarketPulseCard(forceFetch);
+        try { renderMarketPulseCard(forceFetch); } catch (_) {}
         syncNewsDelistCoinSelect();
         syncAllCustomDropdowns();
         const cfg = resolveNewsHubConfig();
@@ -2216,8 +2270,9 @@
         document.querySelectorAll('[data-delist-ex]').forEach((b) => {
           b.setAttribute('data-active', (!newsDelistCoinId && newsDelistEx === b.dataset.delistEx) ? 'true' : 'false');
         });
+        const searchInp = document.getElementById('news-hub-search');
         const clearBtn = document.getElementById('btn-news-search-clear');
-        if (clearBtn) clearBtn.classList.toggle('hidden', !newsHubSearch.trim());
+        if (clearBtn) clearBtn.classList.toggle('hidden', !(newsHubSearch.trim() || (searchInp && searchInp.value.trim())));
 
         const coinActionBtn = document.getElementById('btn-news-delist-coin');
         if (coinActionBtn) coinActionBtn.classList.toggle('hidden', !newsDelistCoinId);
@@ -2709,35 +2764,64 @@
       }
 
       // Market Pulse (Fear & Greed + BTC/ETH Dominance + 24h Market Cap)
-      let marketPulseData = null;
+      const PULSE_CACHE_KEY = 'rx_market_pulse_v1';
+      let marketPulseData = (() => {
+        try {
+          const raw = JSON.parse(localStorage.getItem(PULSE_CACHE_KEY) || 'null');
+          if (raw && typeof raw === 'object' && raw.fetchedAt) return raw;
+        } catch (_) {}
+        return null;
+      })();
       let marketPulseInFlight = null;
       async function fetchMarketPulse(force = false) {
         if (!force && marketPulseData && (Date.now() - marketPulseData.fetchedAt) < 15 * 60_000) return marketPulseData;
         if (!force && marketPulseInFlight) return marketPulseInFlight;
         marketPulseInFlight = (async () => {
-          const out = { fgVal: null, fgClass: '', btcDom: null, ethDom: null, mcap24h: null, fetchedAt: Date.now() };
+          const prev = marketPulseData || {};
+          const out = {
+            fgVal: Number.isFinite(prev.fgVal) ? prev.fgVal : null,
+            fgClass: prev.fgClass || '',
+            btcDom: Number.isFinite(prev.btcDom) ? prev.btcDom : null,
+            ethDom: Number.isFinite(prev.ethDom) ? prev.ethDom : null,
+            mcap24h: Number.isFinite(prev.mcap24h) ? prev.mcap24h : null,
+            fetchedAt: Date.now()
+          };
           const [fgRes, cgRes] = await Promise.allSettled([
             fetchJsonWithTimeout('https://api.alternative.me/fng/?limit=1', 6000),
             fetchJsonWithTimeout('https://api.coingecko.com/api/v3/global', 6000)
           ]);
           if (fgRes.status === 'fulfilled' && Array.isArray(fgRes.value?.data) && fgRes.value.data[0]) {
-            out.fgVal = parseInt(fgRes.value.data[0].value, 10);
-            out.fgClass = String(fgRes.value.data[0].value_classification || '');
+            const parsedFg = parseInt(fgRes.value.data[0].value, 10);
+            if (Number.isFinite(parsedFg)) {
+              out.fgVal = parsedFg;
+              out.fgClass = String(fgRes.value.data[0].value_classification || '');
+            }
           }
+          let cgOk = false;
           if (cgRes.status === 'fulfilled' && cgRes.value?.data) {
             const g = cgRes.value.data;
-            if (isFinite(g.market_cap_percentage?.btc)) out.btcDom = Number(g.market_cap_percentage.btc);
-            if (isFinite(g.market_cap_percentage?.eth)) out.ethDom = Number(g.market_cap_percentage.eth);
-            if (isFinite(g.market_cap_change_percentage_24h_usd)) out.mcap24h = Number(g.market_cap_change_percentage_24h_usd);
+            if (Number.isFinite(g.market_cap_percentage?.btc)) { out.btcDom = Number(g.market_cap_percentage.btc); cgOk = true; }
+            if (Number.isFinite(g.market_cap_percentage?.eth)) out.ethDom = Number(g.market_cap_percentage.eth);
+            if (Number.isFinite(g.market_cap_change_percentage_24h_usd)) out.mcap24h = Number(g.market_cap_change_percentage_24h_usd);
           }
-          if (out.btcDom === null) {
-            try {
-              const cp = await fetchJsonWithTimeout('https://api.coinpaprika.com/v1/global', 6000);
-              if (isFinite(cp?.bitcoin_dominance_percentage)) out.btcDom = Number(cp.bitcoin_dominance_percentage);
-              if (isFinite(cp?.market_cap_change_24h)) out.mcap24h = Number(cp.market_cap_change_24h);
-            } catch (_) {}
+          if (!cgOk || !Number.isFinite(out.ethDom)) {
+            const [cpGlobal, cpEth] = await Promise.allSettled([
+              fetchJsonWithTimeout('https://api.coinpaprika.com/v1/global', 6000),
+              fetchJsonWithTimeout('https://api.coinpaprika.com/v1/tickers/eth-ethereum', 6000)
+            ]);
+            const cp = cpGlobal.status === 'fulfilled' ? cpGlobal.value : null;
+            if (cp) {
+              if (Number.isFinite(cp.bitcoin_dominance_percentage)) out.btcDom = Number(cp.bitcoin_dominance_percentage);
+              if (Number.isFinite(cp.market_cap_change_24h)) out.mcap24h = Number(cp.market_cap_change_24h);
+              const totalMcap = Number(cp.market_cap_usd);
+              const ethMcap = Number(cpEth.status === 'fulfilled' ? cpEth.value?.quotes?.USD?.market_cap : NaN);
+              if (Number.isFinite(totalMcap) && totalMcap > 0 && Number.isFinite(ethMcap) && ethMcap > 0) {
+                out.ethDom = (ethMcap / totalMcap) * 100;
+              }
+            }
           }
           marketPulseData = out;
+          try { localStorage.setItem(PULSE_CACHE_KEY, JSON.stringify(out)); } catch (_) {}
           return out;
         })();
         try { return await marketPulseInFlight; } finally { marketPulseInFlight = null; }
@@ -2753,11 +2837,11 @@
         if (!badge) return;
 
         if (!marketPulseData || force || (Date.now() - marketPulseData.fetchedAt) >= 15 * 60_000) {
-          fetchMarketPulse(force).then(() => { if (activeNav === 'news') renderMarketPulseCard(false); });
+          fetchMarketPulse(force).then(() => { if (activeNav === 'news') { try { renderMarketPulseCard(false); } catch (_) {} } });
           if (!marketPulseData) return;
         }
         const d = marketPulseData;
-        if (isFinite(d.fgVal)) {
+        if (Number.isFinite(d.fgVal)) {
           const v = Math.max(0, Math.min(100, d.fgVal));
           const tone = v <= 25 ? 'var(--error)' : (v <= 45 ? 'var(--warning)' : (v <= 55 ? 'var(--muted-foreground)' : 'var(--success)'));
           const cls = v <= 25 ? 'badge-down' : (v <= 45 ? 'badge-warn' : (v <= 55 ? 'badge-muted' : 'badge-up'));
@@ -2768,10 +2852,10 @@
         } else {
           badge.textContent = 'Unavailable';
         }
-        if (btcEl) btcEl.textContent = isFinite(d.btcDom) ? `${d.btcDom.toFixed(1)}%` : '—';
-        if (ethEl) ethEl.textContent = isFinite(d.ethDom) ? `${d.ethDom.toFixed(1)}%` : '—';
+        if (btcEl) btcEl.textContent = Number.isFinite(d.btcDom) ? `${d.btcDom.toFixed(1)}%` : '—';
+        if (ethEl) ethEl.textContent = Number.isFinite(d.ethDom) ? `${d.ethDom.toFixed(1)}%` : '—';
         if (mktEl) {
-          if (isFinite(d.mcap24h)) {
+          if (Number.isFinite(d.mcap24h)) {
             mktEl.textContent = `${d.mcap24h >= 0 ? '+' : ''}${d.mcap24h.toFixed(2)}%`;
             mktEl.style.color = d.mcap24h >= 0 ? 'var(--success)' : 'var(--error)';
           } else {
@@ -2838,7 +2922,7 @@
         if (/rwa|treasury|real-world/.test(c) || /^(ONDO|OM|CFG|POLYX|MPL|PENDLE)$/.test(s)) return 'RWA';
         if (/ai|depin|gpu|compute|data|storage|oracle/.test(c) || /^(RENDER|RNDR|TAO|FET|ASI|AKT|GRT|FIL|AR|HNT|LINK|PYTH|IO|NEAR|WLD|VIRTUAL)$/.test(s)) return 'AI / DePIN';
         if (/meme/.test(c) || /^(DOGE|SHIB|PEPE|WIF|BONK|FLOKI|SPX|SPX6900|BRETT|POPCAT|MOG|PENGU|TRUMP|FARTCOIN)$/.test(s)) return 'Meme';
-        if (/layer-1|layer-2|l1|l2|rollup|interchain|bridge|interop|cross-chain|smart contract|payment/.test(c) || /^(BTC|ETH|SOL|ADA|XRP|SUI|AVAX|DOT|ATOM|HBAR|KAS|TON|TRX|APT|SEI|ARB|OP|MATIC|POL|ALGO|XLM|LTC|BCH|ICP|INJ)$/.test(s)) return 'L1 / L2 / Infra';
+        if (/layer-1|layer-2|l1|l2|rollup|interchain|bridge|interop|cross-chain|smart contract|payment/.test(c) || /^(BTC|ETH|SOL|ADA|XRP|SUI|AVAX|DOT|ATOM|HBAR|KAS|TON|TRX|APT|SEI|ARB|OP|MATIC|POL|ALGO|XLM|LTC|BCH|ICP|INJ)$/.test(s)) return 'L1 / L2';
         if (/gaming|metaverse|nft/.test(c) || /^(IMX|GALA|SAND|MANA|AXS|BEAM|SUPER|ILV|RON)$/.test(s)) return 'Gaming / NFT';
         if (/defi|dex|yield|staking|perp|liquidity|stable/.test(c) || /^(UNI|AAVE|MKR|SKY|LDO|JUP|RAY|ENA|HYPE|CRV|COMP|SNX|GMX|AERO|CAKE|RUNE)$/.test(s)) return 'DeFi';
         return 'Other';
@@ -3012,12 +3096,14 @@
 
       function showToast(title, body, tone = 'pri') {
         const container = document.getElementById('toast-container');
+        if (!container) return;
+        container.innerHTML = '';
         const el = document.createElement('div');
         const dotColor = tone === 'warn' ? 'var(--warning)' : tone === 'up' ? 'var(--success)' : 'var(--primary)';
-        el.className = 'toast-enter pointer-events-auto rx-glass rounded-2xl p-3 shadow-lg flex items-start gap-2.5';
-        el.innerHTML = `<span class="w-2 h-2 rounded-full mt-1.5 shrink-0" style="background-color:${dotColor};"></span><div class="min-w-0 flex-1"><div class="text-xs font-semibold">${escapeHtml(title)}</div><div class="text-xs text-[var(--muted-foreground)] mt-0.5">${escapeHtml(body)}</div></div>`;
+        el.className = 'toast-enter pointer-events-none rx-glass rounded-2xl px-3.5 py-2.5 shadow-xl flex items-start gap-2.5 w-full';
+        el.innerHTML = `<span class="w-2 h-2 rounded-full mt-1.5 shrink-0" style="background-color:${dotColor};"></span><div class="min-w-0 flex-1"><div class="text-xs font-semibold leading-tight">${escapeHtml(title)}</div><div class="text-[11px] text-[var(--muted-foreground)] mt-0.5 leading-snug">${escapeHtml(body)}</div></div>`;
         container.appendChild(el);
-        setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.25s ease'; setTimeout(() => el.remove(), 260); }, 4000);
+        setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.22s ease'; setTimeout(() => el.remove(), 240); }, 2600);
       }
 
       function fireBrowserNotification(title, body) {
@@ -4643,12 +4729,12 @@
             <td class="py-3 pl-5 pr-3">
               <div class="flex items-center gap-2.5">${renderCoinBadge(h.id, 'w-8 h-8')}<div><div class="font-semibold text-sm">${escapeHtml(h.name)}</div><div class="text-xs text-[var(--muted-foreground)] num">#${rankMap[h.id]} · ${fmtQty(h.qty)} ${escapeHtml(h.symbol)}</div></div></div>
             </td>
-            <td class="py-3 px-3 text-right num font-semibold" style="color:${h.pnlPct >= 0 ? 'var(--success)' : 'var(--error)'};">${fmtRxPct(h.pnlPct)}</td>
-            <td class="py-3 px-3 text-right num">${fmtPrice(h.costPrice)}</td>
-            <td class="py-3 px-3 text-right num"><div class="font-semibold">${fmtPrice(h.price3x)}</div><div class="text-xs mask-val" style="color:var(--success);">+${fmtUsd(h.profit3x, true)}</div></td>
-            <td class="py-3 px-3 text-right num"><div class="font-semibold">${fmtPrice(h.price5x)}</div><div class="text-xs mask-val" style="color:var(--success);">+${fmtUsd(h.profit5x, true)}</div></td>
-            <td class="py-3 px-3 text-right num"><div class="font-semibold">${fmtPrice(h.price10x)}</div><div class="text-xs mask-val" style="color:var(--success);">+${fmtUsd(h.profit10x, true)}</div></td>
-            <td class="py-3 pl-3 pr-5 text-right num"><div class="font-semibold">${fmtPrice(h.price20x)}</div><div class="text-xs mask-val" style="color:var(--success);">+${fmtUsd(h.profit20x, true)}</div></td>
+            <td class="py-3 px-3 text-right num font-semibold whitespace-nowrap" style="color:${h.pnlPct >= 0 ? 'var(--success)' : 'var(--error)'};">${fmtRxPct(h.pnlPct)}</td>
+            <td class="py-3 px-3 text-right num whitespace-nowrap">${fmtPrice(h.costPrice)}</td>
+            <td class="py-3 px-3 text-right num whitespace-nowrap"><div class="font-semibold">${fmtPrice(h.price3x)}</div><div class="text-xs mask-val" style="color:var(--success);">+${fmtUsd(h.profit3x, true)}</div></td>
+            <td class="py-3 px-3 text-right num whitespace-nowrap"><div class="font-semibold">${fmtPrice(h.price5x)}</div><div class="text-xs mask-val" style="color:var(--success);">+${fmtUsd(h.profit5x, true)}</div></td>
+            <td class="py-3 px-3 text-right num whitespace-nowrap"><div class="font-semibold">${fmtPrice(h.price10x)}</div><div class="text-xs mask-val" style="color:var(--success);">+${fmtUsd(h.profit10x, true)}</div></td>
+            <td class="py-3 pl-3 pr-5 text-right num whitespace-nowrap"><div class="font-semibold">${fmtPrice(h.price20x)}</div><div class="text-xs mask-val" style="color:var(--success);">+${fmtUsd(h.profit20x, true)}</div></td>
           </tr>
         `).join('');
 
@@ -4696,12 +4782,23 @@
         }).join('');
       }
 
+      function fmtAxisUsd(val) {
+        const sym = getCcySymbol();
+        const conv = val * getFxRate();
+        const abs = Math.abs(conv);
+        if (abs >= 1_000_000) return `${sym}${(conv / 1_000_000).toFixed(1).replace(/\.0$/, '')}M`;
+        if (abs >= 1000) return `${sym}${(conv / 1000).toFixed(abs >= 10000 ? 0 : 1).replace(/\.0$/, '')}k`;
+        return `${sym}${Math.round(conv)}`;
+      }
+
       function drawGrowthChart(topHoldings) {
         const canvas = document.getElementById('growth-canvas');
         if (!canvas || activeNav !== 'growth' || topHoldings.length === 0) return;
         const dpr = window.devicePixelRatio || 1;
-        const width = Math.max(520, canvas.parentElement.clientWidth || 620);
-        const height = 270;
+        const parentW = canvas.parentElement.clientWidth || 320;
+        const minNeededW = topHoldings.length * 64 + 72;
+        const width = Math.max(parentW, minNeededW);
+        const height = 260;
         canvas.width = width * dpr; canvas.height = height * dpr;
         canvas.style.width = width + 'px'; canvas.style.height = height + 'px';
         const ctx = canvas.getContext('2d');
@@ -4715,19 +4812,24 @@
         const c2 = styles.getPropertyValue('--chart-2').trim();
         const c3 = styles.getPropertyValue('--chart-3').trim();
 
-        const pad = { top: 18, right: 16, bottom: 38, left: 62 };
+        const maxVal = Math.max(...topHoldings.map((h) => Math.max(h.currentValue, h.costBasis * 3)), 100);
+        const step = maxVal >= 20000 ? 5000 : (maxVal >= 4000 ? 1000 : (maxVal >= 1000 ? 500 : 100));
+        const niceMax = Math.ceil(maxVal / step) * step;
+
+        ctx.font = '11px system-ui, -apple-system, sans-serif';
+        const sampleLbls = [0, 1, 2, 3, 4].map((i) => fmtAxisUsd((niceMax / 4) * i));
+        const maxLblW = Math.max(...sampleLbls.map((s) => ctx.measureText(s).width), 34);
+        const pad = { top: 18, right: 14, bottom: 34, left: Math.ceil(maxLblW) + 14 };
         const plotW = width - pad.left - pad.right;
         const plotH = height - pad.top - pad.bottom;
-        const maxVal = Math.max(...topHoldings.map((h) => Math.max(h.currentValue, h.costBasis * 3)), 100);
-        const niceMax = Math.ceil(maxVal / 2000) * 2000;
 
-        ctx.font = '12px system-ui, -apple-system, sans-serif'; ctx.textBaseline = 'middle';
+        ctx.textBaseline = 'middle';
         for (let i = 0; i <= 4; i++) {
           const val = (niceMax / 4) * i;
           const y = pad.top + plotH - (val / niceMax) * plotH;
           ctx.strokeStyle = cBorder; ctx.lineWidth = 1;
           ctx.beginPath(); ctx.moveTo(pad.left, y); ctx.lineTo(pad.left + plotW, y); ctx.stroke();
-          ctx.fillStyle = cMuted; ctx.textAlign = 'right'; ctx.fillText(fmtUsd(val, true), pad.left - 8, y);
+          ctx.fillStyle = cMuted; ctx.textAlign = 'right'; ctx.fillText(sampleLbls[i], pad.left - 8, y);
         }
         const groupW = plotW / topHoldings.length;
         const barW = Math.max(6, Math.min(15, (groupW - 14) / 3));
@@ -4744,7 +4846,7 @@
             ctx.roundRect ? ctx.roundRect(bx, by, barW, bh, [4, 4, 0, 0]) : ctx.rect(bx, by, barW, bh);
             ctx.fill();
           });
-          ctx.fillStyle = cFg; ctx.textAlign = 'center'; ctx.fillText(h.symbol, cx, pad.top + plotH + 18);
+          ctx.fillStyle = cFg; ctx.textAlign = 'center'; ctx.fillText(h.symbol, cx, pad.top + plotH + 17);
         });
       }
 
@@ -4933,7 +5035,18 @@
         }
       }
 
+      let preSimPrices = null;
+      function snapshotLivePricesBeforeSim() {
+        if (simulatorMode && preSimPrices) return;
+        preSimPrices = {};
+        state.holdings.forEach((h) => {
+          const liveP = lastLivePricesMap[String(h.cgId || h.id).toLowerCase()]?.usd;
+          preSimPrices[h.id] = (typeof liveP === 'number' && liveP > 0) ? liveP : h.currentPrice;
+        });
+      }
+
       function applyGlobalMultiplier(mult) {
+        snapshotLivePricesBeforeSim();
         simulatorMode = true;
         state.holdings.forEach((h) => { h.currentPrice = h.costPrice * mult; });
         state.alerts.forEach((a) => { if (!a.isMarketWatch) a.acknowledged = false; });
@@ -4945,10 +5058,21 @@
 
       function resumeLivePrices() {
         simulatorMode = false;
+        state.holdings.forEach((h) => {
+          const liveP = lastLivePricesMap[String(h.cgId || h.id).toLowerCase()]?.usd;
+          if (typeof liveP === 'number' && liveP > 0) {
+            h.currentPrice = liveP;
+          } else if (preSimPrices && typeof preSimPrices[h.id] === 'number' && preSimPrices[h.id] > 0) {
+            h.currentPrice = preSimPrices[h.id];
+          }
+        });
+        preSimPrices = null;
         document.getElementById('sim-slider-readout').textContent = 'Live Prices Active';
         document.getElementById('sim-global-slider').value = '1';
-        syncLivePrices(false);
-        showToast('Live Feed Resumed', 'Portfolio synced to live 60-second market prices.', 'up');
+        renderAll(false);
+        updateLiveCountdown();
+        syncLivePrices(true);
+        showToast('Live Feed Resumed', 'Portfolio restored to live market prices.', 'up');
       }
 
       function exportCsv() {
@@ -5248,7 +5372,7 @@
       document.getElementById('btn-avatar-menu').addEventListener('click', openVaultModal);
       document.getElementById('btn-close-vault').addEventListener('click', closeVaultModal);
       document.getElementById('btn-vault-done').addEventListener('click', closeVaultModal);
-      document.getElementById('modal-vault').addEventListener('click', (e) => { if (e.target.id === 'modal-vault') closeVaultModal(); closePasteModal(); });
+      document.getElementById('modal-vault').addEventListener('click', (e) => { if (e.target.id === 'modal-vault') closeVaultModal(); });
       document.getElementById('btn-vault-import-json').addEventListener('click', triggerImportJson);
       document.getElementById('btn-empty-import').addEventListener('click', triggerImportJson);
       document.getElementById('btn-empty-add').addEventListener('click', openAddCoinModal);
@@ -5617,20 +5741,29 @@
         const pickCg = e.target.closest('[data-pick-cg]');
         if (pickCg) {
           const cgId = pickCg.dataset.pickCg;
+          const sym = pickCg.dataset.pickSym;
           document.getElementById('add-cg-id').value = cgId;
           document.getElementById('add-name').value = pickCg.dataset.pickName;
-          document.getElementById('add-symbol').value = pickCg.dataset.pickSym;
+          document.getElementById('add-symbol').value = sym;
           document.getElementById('add-search-results').classList.add('hidden');
-          document.getElementById('add-live-search').value = `${pickCg.dataset.pickName} (${pickCg.dataset.pickSym})`;
+          document.getElementById('add-live-search').value = `${pickCg.dataset.pickName} (${sym})`;
+          let liveUsd = null;
           try {
-            const prices = await fetchJsonWithTimeout(`https://api.coingecko.com/api/v3/simple/price?ids=${encodeURIComponent(cgId)}&vs_currencies=usd&include_24hr_change=true`, 7000);
+            const prices = await fetchJsonWithTimeout(`https://api.coingecko.com/api/v3/simple/price?ids=${encodeURIComponent(cgId)}&vs_currencies=usd&include_24hr_change=true`, 5000);
             const q = prices && prices[cgId];
-            if (q && typeof q.usd === 'number') {
-              document.getElementById('add-cur-price').value = q.usd;
-              if (!document.getElementById('add-cost').value) document.getElementById('add-cost').value = q.usd;
-              updateAddCoinPreview();
-            }
-          } catch (_) { /* ignore */ }
+            if (q && typeof q.usd === 'number' && q.usd > 0) liveUsd = q.usd;
+          } catch (_) { /* try exchange fallback */ }
+          if (liveUsd === null) {
+            try {
+              const fb = await fetchCoinbaseAndOkxQuotes([{ id: sym, cgId, symbol: sym }]);
+              if (fb && fb[cgId] && typeof fb[cgId].usd === 'number' && fb[cgId].usd > 0) liveUsd = fb[cgId].usd;
+            } catch (_) { /* ignore */ }
+          }
+          if (liveUsd !== null) {
+            document.getElementById('add-cur-price').value = liveUsd;
+            if (!document.getElementById('add-cost').value) document.getElementById('add-cost').value = liveUsd;
+            updateAddCoinPreview();
+          }
           return;
         }
 
@@ -5807,6 +5940,7 @@
           const [id, multStr] = simCoinBtn.dataset.simCoin.split(':');
           const cur = state.holdings.find((h) => h.id === id);
           if (cur) {
+            snapshotLivePricesBeforeSim();
             simulatorMode = true;
             cur.currentPrice = cur.costPrice * parseFloat(multStr);
             state.alerts.forEach((a) => { if (!a.isMarketWatch && a.coinId === id) a.acknowledged = false; });
