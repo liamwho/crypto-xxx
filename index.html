@@ -2315,6 +2315,52 @@
         } catch (_) { return null; }
       }
 
+      async function fetchKrakenOhlcDirect(symbol, tf, opts = {}) {
+        const cleanSym = String(symbol || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+        if (!cleanSym) return null;
+        const kSym = cleanSym === 'BTC' ? 'XBT' : cleanSym;
+        const intMap = { '30m': 1, '1h': 1, '4h': 5, '1d': 30, '1w': 240, '1D_HIST': 1440 };
+        const kInt = intMap[tf] || 30;
+        const cfg = TF_CONFIG[tf] || TF_CONFIG['1d'];
+        try {
+          let url = `https://api.kraken.com/0/public/OHLC?pair=${encodeURIComponent(kSym)}USD&interval=${kInt}`;
+          if (opts.aroundTs) {
+            const sinceSec = Math.max(0, Math.floor((opts.aroundTs - cfg.stepMs * 60) / 1000));
+            url += `&since=${sinceSec}`;
+          } else if (opts.beforeTs) {
+            const sinceSec = Math.max(0, Math.floor((opts.beforeTs - cfg.stepMs * 240) / 1000));
+            url += `&since=${sinceSec}`;
+          }
+          const data = await fetchJsonWithTimeout(url, 7500);
+          if (!data || (Array.isArray(data.error) && data.error.length > 0) || !data.result) return null;
+          const pairKey = Object.keys(data.result).find((k) => k !== 'last');
+          const rows = pairKey && Array.isArray(data.result[pairKey]) ? data.result[pairKey] : [];
+          if (rows.length < 2) return null;
+          // Kraken format: [time_sec, open, high, low, close, vwap, volume, count]
+          let raw = rows
+            .map((r) => ({ ts: Number(r[0]) * 1000, o: parseFloat(r[1]), h: parseFloat(r[2]), l: parseFloat(r[3]), c: parseFloat(r[4]) }))
+            .filter((k) => isFinite(k.ts) && isFinite(k.o) && isFinite(k.h) && isFinite(k.l) && isFinite(k.c) && k.c > 0)
+            .sort((a, b) => a.ts - b.ts);
+          if (opts.beforeTs) {
+            raw = raw.filter((k) => k.ts < opts.beforeTs);
+          } else if (opts.aroundTs) {
+            const winStart = opts.aroundTs - cfg.stepMs * 60;
+            const winEnd = Math.min(Date.now(), opts.aroundTs + cfg.stepMs * 60);
+            const sliced = raw.filter((k) => k.ts >= winStart && k.ts <= winEnd);
+            if (sliced.length >= 2) raw = sliced;
+          }
+          if (raw.length < 2) return null;
+          return aggregateOhlcBuckets(raw, cfg.bucketMs);
+        } catch (_) { return null; }
+      }
+
+      function candlesCoverTargetTs(candles, targetTs, toleranceMs = 4 * 86_400_000) {
+        if (!Array.isArray(candles) || candles.length < 2 || !isFinite(targetTs)) return false;
+        const firstTs = candles[0].ts;
+        const lastTs = candles[candles.length - 1].ts;
+        return firstTs <= (targetTs + toleranceMs) && lastTs >= (targetTs - toleranceMs);
+      }
+
       const cgRawChartCache = new Map();
       async function fetchCoinGeckoOhlcFallback(cgId, tf) {
         try {
@@ -2349,18 +2395,57 @@
           const refPrice = (!opts.beforeTs && !opts.aroundTs) ? (lastLivePricesMap[cgId]?.usd || null) : null;
           let candles = null;
           let source = '';
+          let targetCovered = true;
+          let bestPartial = null;
 
-          const cb = await fetchCoinbaseOhlcDirect(symbol, tf, opts);
-          if (isCandleSeriesConsistent(cb, refPrice)) { candles = cb; source = 'Coinbase Live'; }
+          const providers = [
+            { label: 'Coinbase Live', run: () => fetchCoinbaseOhlcDirect(symbol, tf, opts) },
+            { label: 'Kraken Live',   run: () => fetchKrakenOhlcDirect(symbol, tf, opts) },
+            { label: 'OKX Live',      run: () => fetchOkxOhlcDirect(symbol, tf, opts) },
+            { label: 'Binance Live',  run: () => fetchBinanceOhlcDirect(symbol, tf, opts) }
+          ];
 
-          if (!candles) {
-            const okx = await fetchOkxOhlcDirect(symbol, tf, opts);
-            if (isCandleSeriesConsistent(okx, refPrice)) { candles = okx; source = 'OKX Live'; }
-          }
-
-          if (!candles) {
-            const bn = await fetchBinanceOhlcDirect(symbol, tf, opts);
-            if (isCandleSeriesConsistent(bn, refPrice)) { candles = bn; source = 'Binance Live'; }
+          if (opts.aroundTs) {
+            // Query all 4 exchanges in parallel; resolve immediately as soon as one covers target date
+            const resolved = await new Promise((resolve) => {
+              let remaining = providers.length;
+              let done = false;
+              providers.forEach((prov) => {
+                prov.run().then((rows) => {
+                  if (done) return;
+                  if (isCandleSeriesConsistent(rows, refPrice)) {
+                    if (candlesCoverTargetTs(rows, opts.aroundTs)) {
+                      done = true;
+                      resolve({ candles: rows, source: prov.label, targetCovered: true });
+                      return;
+                    }
+                    const dist = Math.min(Math.abs(rows[0].ts - opts.aroundTs), Math.abs(rows[rows.length - 1].ts - opts.aroundTs));
+                    if (!bestPartial || dist < bestPartial.dist) {
+                      bestPartial = { candles: rows, source: prov.label, dist };
+                    }
+                  }
+                }).catch(() => {}).finally(() => {
+                  remaining -= 1;
+                  if (!done && remaining <= 0) {
+                    done = true;
+                    resolve(bestPartial ? { candles: bestPartial.candles, source: bestPartial.source, targetCovered: false } : null);
+                  }
+                });
+              });
+            });
+            if (resolved) {
+              candles = resolved.candles;
+              source = resolved.source;
+              targetCovered = resolved.targetCovered;
+            }
+          } else {
+            for (const prov of providers) {
+              const rows = await prov.run();
+              if (!isCandleSeriesConsistent(rows, refPrice)) continue;
+              candles = rows;
+              source = prov.label;
+              break;
+            }
           }
 
           if (!candles && !opts.beforeTs && !opts.aroundTs) {
@@ -2373,7 +2458,7 @@
             const updatedLast = { ...last, c: refPrice, h: Math.max(last.h, refPrice), l: Math.min(last.l, refPrice) };
             candles = [...candles.slice(0, -1), updatedLast];
           }
-          return candles ? { candles, source } : { candles: [], source: '' };
+          return candles ? { candles, source, targetCovered } : { candles: [], source: '', targetCovered: false };
         })();
         chartInFlight.set(key, promise);
         try { return await promise; } finally { chartInFlight.delete(key); }
@@ -3848,8 +3933,9 @@
           if (!canvas.isConnected) return;
           if (Array.isArray(data.candles) && data.candles.length >= 2) {
             const cfg = TF_CONFIG[tf] || TF_CONFIG['1d'];
-            const vis = Math.min(data.candles.length, cfg.defaultVisible);
+            const vis = Math.min(data.candles.length, jumpOpts ? 45 : cfg.defaultVisible);
             let endIdx = data.candles.length - 1;
+            const covered = !jumpOpts || data.targetCovered !== false;
             if (jumpOpts && jumpOpts.ts) {
               // Center view around the jumped ATH/ATL date
               let closest = 0, bestD = Infinity;
@@ -3858,18 +3944,23 @@
             }
             const store = {
               candles: data.candles,
-              source: data.source,
+              source: covered ? data.source : `${data.source} · Earliest listing data`,
               fetchedAt: Date.now(),
               visibleCount: vis,
               endIdx,
               hoverIdx: null,
               loadingOlder: false,
-              noMoreOlder: false,
-              highlight: jumpOpts ? { kind: jumpOpts.kind, price: jumpOpts.price, dateIso: jumpOpts.dateIso, ts: jumpOpts.ts } : null
+              noMoreOlder: !covered,
+              highlight: (jumpOpts && covered) ? { kind: jumpOpts.kind, price: jumpOpts.price, dateIso: jumpOpts.dateIso, ts: jumpOpts.ts } : null
             };
             chartStores.set(key, store);
             paintChartFromStore(canvas, store);
             attachChartInteractions(canvas, store);
+            if (jumpOpts && !covered) {
+              const firstDate = formatShortDate(new Date(data.candles[0].ts).toISOString()) || 'earliest candle';
+              const targetLabel = formatShortDate(jumpOpts.dateIso) || jumpOpts.kind;
+              showToast('Predates Exchange Listing', `${symbol} ${jumpOpts.kind} (${targetLabel}) was before CEX listing — showing earliest candles from ${firstDate}.`, 'pri');
+            }
           } else {
             const failedStore = { candles: [], failed: true };
             paintChartFromStore(canvas, failedStore);
@@ -4961,7 +5052,7 @@
           if (!isFinite(ts)) return;
           activeChartTf = '1D_HIST';
           document.querySelectorAll('[data-chart-tf]').forEach((b) => b.setAttribute('data-active', 'false'));
-          const canvases = [...document.querySelectorAll('[data-price-canvas]')].filter((c) => c.offsetParent !== null);
+          const canvases = [...document.querySelectorAll('[data-price-canvas]')].filter((c) => c.offsetParent !== null || (mobileDetailOpen && c.closest('#mobile-detail-content')));
           canvases.forEach((c) => hydrateCanvasChart(c, { kind, ts, price, dateIso }));
           showToast(kind === 'ath' ? 'Jumped to All-Time High' : 'Jumped to All-Time Low', `Showing daily candles around ${formatLongDate(dateIso)}. Drag left/right to explore.`, 'pri');
           return;

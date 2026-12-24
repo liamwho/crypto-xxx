@@ -1,4 +1,4 @@
-const CACHE_NAME = 'crypto-xxx-pwa-v13';
+const CACHE_NAME = 'crypto-xxx-pwa-v14';
 const SHELL_ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (event) => {
