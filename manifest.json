@@ -1,7 +1,7 @@
 {
-  "name": "Revolut X — Crypto Portfolio & Alerts",
-  "short_name": "Revolut X",
-  "description": "Private live crypto portfolio tracker with 60-second market prices, 30m–1W charts, BTC & ETH banners, and 3x/10x & custom alerts.",
+  "name": "Crypto XXX — Live Crypto Portfolio & Alerts",
+  "short_name": "Crypto XXX",
+  "description": "Crypto XXX — Private live crypto portfolio tracker with 60-second market prices, 30m–1W charts, BTC & ETH banners, live news & delisting alerts, and 3x/10x & custom alerts.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

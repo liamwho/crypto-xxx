@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Revolut X — Live Crypto Portfolio &amp; Alerts</title>
-  <meta name="description" content="Private mobile Revolut X style crypto portfolio PWA with 60-second live prices, 30m–1W charts, BTC & Ethereum banners, auto % profit ordering, and 3x/10x & custom alerts." />
+  <title>Crypto XXX — Live Crypto Portfolio &amp; Alerts</title>
+  <meta name="description" content="Crypto XXX — Private mobile crypto portfolio PWA with 60-second live prices, 30m–1W charts, BTC &amp; Ethereum banners, live news &amp; delisting alerts, auto % profit ordering, and 3x/10x &amp; custom alerts." />
   <meta name="theme-color" content="#0b0e14" id="meta-theme-color" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Revolut X" />
+  <meta name="apple-mobile-web-app-title" content="Crypto XXX" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
@@ -377,7 +377,7 @@
         <section class="px-1 pt-2 pb-0.5 space-y-3.5">
           <div class="text-center space-y-1.5">
             <div class="flex items-center justify-center gap-2 flex-wrap">
-              <span class="text-xs font-medium text-[var(--muted-foreground)]">Crypto Balance · Revolut X</span>
+              <span class="text-xs font-medium text-[var(--muted-foreground)]">Crypto Balance · Crypto XXX</span>
               <span id="live-status-pill" class="inline-flex items-center gap-1.5 text-[11px] px-2 py-0.5 rounded-full badge-up font-medium num">
                 <span class="live-dot"></span>
                 <span id="live-status-text">Connecting live feed...</span>
@@ -474,7 +474,7 @@
             <div class="space-y-1 max-w-sm mx-auto">
               <h2 class="text-base font-bold">Private On-Device Portfolio</h2>
               <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
-                Zero holdings are stored in this site’s code. Import your private <strong class="text-[var(--foreground)]">my-revolutx-portfolio.json</strong> file once to load all 22 coins privately onto this phone, or add coins manually.
+                Zero holdings are stored in this site’s code. Import your private <strong class="text-[var(--foreground)]">portfolio JSON backup</strong> once to load all your coins privately onto this phone, or add coins manually.
               </p>
             </div>
             <div class="flex flex-col sm:flex-row items-center justify-center gap-2.5 pt-1">
@@ -720,8 +720,8 @@
   <!-- REVOLUT X FLOATING BOTTOM PILL NAVIGATION BAR -->
   <nav class="fixed rx-dock-safe left-1/2 -translate-x-1/2 z-40 rx-bottom-dock rounded-full p-1.5 flex items-center gap-0.5 sm:gap-1 w-[min(96vw,450px)]" aria-label="Bottom Navigation">
     <button type="button" class="rx-dock-item flex-1 py-2 px-1 sm:px-2 flex flex-col items-center justify-center gap-0.5 text-[11px] sm:text-xs" data-nav="home" data-active="true">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-        <path d="M6.5 4h6.2c3.3 0 5.5 1.8 5.5 4.7 0 2.1-1.2 3.7-3.2 4.3L18.6 20h-3.4l-3.2-6.4H9.6V20H6.5V4zm3.1 2.7v4.4h3c1.5 0 2.4-.8 2.4-2.2s-.9-2.2-2.4-2.2h-3z"/>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/>
       </svg>
       <span>Home</span>
     </button>
@@ -1010,7 +1010,7 @@
           <p class="text-xs text-[var(--muted-foreground)]">Paste your backup JSON below — saves privately on this phone.</p>
           <button id="btn-clipboard-paste" type="button" class="rx-btn-soft rounded-full px-3 py-1.5 text-xs font-semibold shrink-0">Paste Clipboard</button>
         </div>
-        <textarea id="textarea-paste-json" rows="7" spellcheck="false" autocomplete="off" placeholder='Paste full my-revolutx-portfolio.json or compact {"v":2,"c":[...]} here...' class="rx-input w-full rounded-2xl p-3 text-xs font-mono leading-relaxed"></textarea>
+        <textarea id="textarea-paste-json" rows="7" spellcheck="false" autocomplete="off" placeholder='Paste full Crypto XXX JSON backup or compact {"v":2,"c":[...]} here...' class="rx-input w-full rounded-2xl p-3 text-xs font-mono leading-relaxed"></textarea>
         <div id="paste-json-status" class="text-xs text-[var(--muted-foreground)] min-h-[18px]">Waiting for JSON...</div>
         <div class="flex items-center justify-between gap-2 pt-1">
           <button id="btn-clear-paste" type="button" class="text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)]">Clear</button>
@@ -1028,7 +1028,7 @@
     <div class="rx-sheet w-full max-w-xs p-6 space-y-5 text-center">
       <div class="w-12 h-12 rounded-full rx-subcard mx-auto flex items-center justify-center text-[var(--foreground)] font-bold text-sm">LW</div>
       <div class="space-y-1">
-        <h2 class="text-base font-bold">Unlock Revolut X Tracker</h2>
+        <h2 class="text-base font-bold">Unlock Crypto XXX</h2>
         <p class="text-xs text-[var(--muted-foreground)]">Enter your device PIN to view your portfolio</p>
       </div>
       <form id="form-unlock-pin" class="space-y-3">
@@ -2481,7 +2481,7 @@
               ? `${first.holding.name} (${first.holding.symbol}) hit ${first.label} at ${fmtPrice(first.holding.currentPrice)}`
               : `${newlyHit.length} live alerts triggered! Including ${first.holding.symbol} (${first.label}).`;
             showToast('Live Alert Triggered', msg, 'warn');
-            fireBrowserNotification('Revolut X Live Alert', msg);
+            fireBrowserNotification('Crypto XXX Live Alert', msg);
           }
         }
         lastTriggeredIds = currentTrigIds;
@@ -4204,7 +4204,7 @@
         });
         const blob = new Blob([rows.map((r) => r.join(',')).join('\n')], { type: 'text/csv;charset=utf-8;' });
         const url = URL.createObjectURL(blob);
-        const a = document.createElement('a'); a.href = url; a.download = 'revolutx-live-portfolio.csv'; a.click();
+        const a = document.createElement('a'); a.href = url; a.download = 'crypto-xxx-portfolio.csv'; a.click();
         URL.revokeObjectURL(url);
         showToast('CSV Exported', `Downloaded ${state.holdings.length} live holdings.`, 'up');
       }
@@ -4295,12 +4295,12 @@
       function closeVaultModal() { document.getElementById('modal-vault').classList.add('hidden'); }
 
       function exportBackupJson() {
-        const payload = { format: 'revolutx-tracker-backup-v1', exportedAt: new Date().toISOString(), ...state };
+        const payload = { format: 'crypto-xxx-backup-v1', exportedAt: new Date().toISOString(), ...state };
         const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8;' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `revolutx-backup-${new Date().toISOString().slice(0, 10)}.json`;
+        a.download = `crypto-xxx-backup-${new Date().toISOString().slice(0, 10)}.json`;
         a.click();
         URL.revokeObjectURL(url);
         showToast('Backup Saved', `Exported ${state.holdings.length} coins & ${state.alerts.length} alerts.`, 'up');
