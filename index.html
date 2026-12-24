@@ -527,9 +527,12 @@
           <button type="button" class="rx-pill rounded-full px-3 py-1 text-xs" data-afilter="10x" data-active="false">10x Target</button>
           <button type="button" class="rx-pill rounded-full px-3 py-1 text-xs" data-afilter="custom" data-active="false">My Custom</button>
         </div>
-        <select id="filter-alert-coin" class="rx-input rounded-full px-3.5 py-1.5 text-xs max-w-xs">
-          <option value="ALL">All Coins (incl. BTC &amp; ETH)</option>
-        </select>
+        <div class="flex items-center gap-2 w-full sm:w-auto sm:min-w-[260px]">
+          <select id="filter-alert-coin" class="rx-input flex-1 min-w-0 rounded-full px-3.5 py-1.5 text-xs">
+            <option value="ALL">All Coins (incl. BTC &amp; ETH)</option>
+          </select>
+          <button id="btn-new-alert-inline" type="button" class="rx-btn-primary rounded-full px-3.5 py-1.5 text-xs font-semibold shrink-0">+ New</button>
+        </div>
       </div>
 
       <div id="alerts-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
@@ -4816,7 +4819,12 @@
       }));
 
       // Alerts view
-      document.getElementById('btn-new-alert-alertsview').addEventListener('click', () => openAlertModal(selectedCoinId));
+      const openFilteredAlertModal = () => {
+        const target = (alertCoinFilter && alertCoinFilter !== 'ALL') ? alertCoinFilter : selectedCoinId;
+        openAlertModal(target);
+      };
+      document.getElementById('btn-new-alert-alertsview').addEventListener('click', openFilteredAlertModal);
+      document.getElementById('btn-new-alert-inline').addEventListener('click', openFilteredAlertModal);
       document.querySelectorAll('[data-afilter]').forEach((btn) => btn.addEventListener('click', () => {
         alertFilter = btn.dataset.afilter;
         document.querySelectorAll('[data-afilter]').forEach((b) => b.setAttribute('data-active', b === btn ? 'true' : 'false'));
