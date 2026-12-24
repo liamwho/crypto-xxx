@@ -464,7 +464,7 @@
               <span id="portfolio-sort-label">% Profit</span>
               <span class="opacity-70 text-[10px]" aria-hidden="true">▾</span>
             </button>
-            <div id="sort-dropdown-menu" class="hidden absolute right-0 top-full mt-1.5 w-44 rx-sheet rounded-2xl p-1.5 shadow-2xl z-50 space-y-0.5" role="menu" aria-label="Sort Portfolio">
+            <div id="sort-dropdown-menu" class="hidden fixed w-44 rx-sheet rounded-2xl p-1.5 shadow-2xl z-[85] space-y-0.5 overflow-y-auto" role="menu" aria-label="Sort Portfolio">
               <button type="button" role="menuitemradio" class="rx-pill w-full rounded-xl px-3 py-2 text-xs font-semibold flex items-center justify-between gap-2 text-left" data-sort-opt="pct_desc" data-active="true">
                 <span>% Profit</span><span class="sort-check text-[11px]">✓</span>
               </button>
@@ -478,10 +478,10 @@
                 <span>$ Loss</span><span class="sort-check text-[11px] hidden">✓</span>
               </button>
               <button type="button" role="menuitemradio" class="rx-pill w-full rounded-xl px-3 py-2 text-xs font-semibold flex items-center justify-between gap-2 text-left" data-sort-opt="val_desc" data-active="false">
-                <span>High $</span><span class="sort-check text-[11px] hidden">✓</span>
+                <span>$ High</span><span class="sort-check text-[11px] hidden">✓</span>
               </button>
               <button type="button" role="menuitemradio" class="rx-pill w-full rounded-xl px-3 py-2 text-xs font-semibold flex items-center justify-between gap-2 text-left" data-sort-opt="val_asc" data-active="false">
-                <span>Low $</span><span class="sort-check text-[11px] hidden">✓</span>
+                <span>$ Low</span><span class="sort-check text-[11px] hidden">✓</span>
               </button>
               <button type="button" role="menuitemradio" class="rx-pill w-full rounded-xl px-3 py-2 text-xs font-semibold flex items-center justify-between gap-2 text-left" data-sort-opt="alpha_asc" data-active="false">
                 <span>A – Z</span><span class="sort-check text-[11px] hidden">✓</span>
@@ -1807,7 +1807,7 @@
       let newsHubSearch = '';
       let newsDelistEx = 'all';     // 'all' | 'revolut' | 'coinbase' | 'binance' | 'kraken'
       let newsDelistCoinId = '';
-      let lastNewsCoinSelectSig = '';
+      let lastNewsCoinSelectSig = null;
       let newsHubReqSeq = 0;
       const hubNewsCache = new Map();
       const hubNewsInFlight = new Map();
@@ -2081,6 +2081,7 @@
 
       function renderNewsHubView(forceFetch = false) {
         syncNewsDelistCoinSelect();
+        syncAllCustomDropdowns();
         const cfg = resolveNewsHubConfig();
 
         // Sync tag pills, exchange pills, coin button label & clear buttons
@@ -2729,6 +2730,7 @@
         renderAlertsView(evaluatedAlerts, sortedHoldings);
         renderGrowthView(sortedHoldings, rankMap);
         renderIntelDirectory(sortedHoldings, rankMap);
+        syncAllCustomDropdowns();
       }
 
       // Live 24h mini sparkline store for the 50/50 Bitcoin & Ethereum cards
@@ -2905,8 +2907,8 @@
           pct_asc: '% Loss',
           usd_profit_desc: '$ Profit',
           usd_loss_desc: '$ Loss',
-          val_desc: 'High $',
-          val_asc: 'Low $',
+          val_desc: '$ High',
+          val_asc: '$ Low',
           alpha_asc: 'A – Z'
         };
         const sortLbl = document.getElementById('portfolio-sort-label');
@@ -4342,22 +4344,24 @@
       function openAlertModal(preselectValue = null) {
         const coinSel = document.getElementById('alert-coin');
         const sorted = getSortedComputedHoldings();
-        coinSel.innerHTML =
+        const portGroup = sorted.length > 0
+          ? `<optgroup label="Your Portfolio (${sorted.length})">` + sorted.map((h) => `<option value="${escapeHtml(h.id)}">${escapeHtml(h.name)} (${escapeHtml(h.symbol)}) — ${fmtPrice(h.currentPrice)}</option>`).join('') + `</optgroup>`
+          : '';
+        coinSel.innerHTML = portGroup +
           `<optgroup label="BTC &amp; ETH Live Banners">
             <option value="MKT:BTC">Bitcoin (BTC) — ${liveBanners.BTC.currentPrice ? fmtPrice(liveBanners.BTC.currentPrice) : 'Live'}</option>
             <option value="MKT:ETH">Ethereum (ETH) — ${liveBanners.ETH.currentPrice ? fmtPrice(liveBanners.ETH.currentPrice) : 'Live'}</option>
-          </optgroup>
-          <optgroup label="Your Portfolio">` +
-          sorted.map((h) => `<option value="${escapeHtml(h.id)}">${escapeHtml(h.name)} (${escapeHtml(h.symbol)}) — ${fmtPrice(h.currentPrice)}</option>`).join('') + `</optgroup>`;
+          </optgroup>`;
         if (preselectValue && [...coinSel.options].some((o) => o.value === preselectValue)) coinSel.value = preselectValue;
         const isMkt = coinSel.value.startsWith('MKT:');
         setAlertModalMode(isMkt ? 'price' : 'multiplier');
         document.getElementById('alert-direction').value = 'above';
         document.getElementById('alert-note').value = '';
         updateAlertPreview();
+        syncAllCustomDropdowns();
         document.getElementById('modal-alert').classList.remove('hidden');
       }
-      function closeAlertModal() { document.getElementById('modal-alert').classList.add('hidden'); }
+      function closeAlertModal() { closeAllCustomDropdowns(); document.getElementById('modal-alert').classList.add('hidden'); }
 
       function setAlertModalMode(mode) {
         const selVal = document.getElementById('alert-coin').value;
@@ -4870,12 +4874,32 @@
       };
       document.getElementById('btn-portfolio-sort').addEventListener('click', (e) => {
         e.stopPropagation();
+        closeAllCustomDropdowns();
         const menu = document.getElementById('sort-dropdown-menu');
         const btn = document.getElementById('btn-portfolio-sort');
-        if (!menu) return;
+        if (!menu || !btn) return;
         const willOpen = menu.classList.contains('hidden');
-        menu.classList.toggle('hidden', !willOpen);
-        if (btn) btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+        if (!willOpen) { closeSortModal(); return; }
+        menu.classList.remove('hidden');
+        btn.setAttribute('aria-expanded', 'true');
+        const rect = btn.getBoundingClientRect();
+        const pad = 10;
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        const mw = menu.offsetWidth || 176;
+        const left = Math.max(pad, Math.min(rect.right - mw, vw - mw - pad));
+        const spaceBelow = vh - rect.bottom - 92; // stay clear of floating bottom dock
+        const spaceAbove = rect.top - 72;         // stay clear of pinned LW header
+        const openUp = spaceBelow < 230 && spaceAbove > spaceBelow;
+        menu.style.left = `${left}px`;
+        menu.style.maxHeight = `${Math.max(150, Math.min(310, openUp ? spaceAbove : Math.max(spaceBelow, vh - rect.bottom - pad)))}px`;
+        if (openUp) {
+          menu.style.top = 'auto';
+          menu.style.bottom = `${vh - rect.top + 6}px`;
+        } else {
+          menu.style.bottom = 'auto';
+          menu.style.top = `${rect.bottom + 6}px`;
+        }
       });
       document.addEventListener('click', (e) => {
         if (!e.target.closest('#portfolio-sort-wrap')) closeSortModal();
@@ -5234,14 +5258,165 @@
         }
       });
 
+      // =========================================================================
+      // 8. UNIFIED DARK/LIGHT CUSTOM DROP-DOWN SYSTEM (Replaces Native Select Overlays)
+      // =========================================================================
+      const customDdTriggers = new Map();
+      let activeCustomDdSelect = null;
+      let floatingDdMenu = null;
+
+      function closeAllCustomDropdowns() {
+        if (floatingDdMenu) floatingDdMenu.classList.add('hidden');
+        if (activeCustomDdSelect) {
+          const trig = customDdTriggers.get(activeCustomDdSelect.id);
+          if (trig) trig.setAttribute('aria-expanded', 'false');
+          activeCustomDdSelect = null;
+        }
+      }
+
+      function syncCustomDropdown(sel) {
+        if (!sel) return;
+        const trig = customDdTriggers.get(sel.id);
+        if (!trig) return;
+        const lbl = trig.querySelector('.rx-dd-label');
+        const selOpt = sel.options[sel.selectedIndex] || sel.options[0];
+        if (lbl) lbl.textContent = selOpt ? selOpt.textContent.trim() : 'Select…';
+      }
+
+      function syncAllCustomDropdowns() {
+        customDdTriggers.forEach((_, id) => {
+          const sel = document.getElementById(id);
+          if (sel) syncCustomDropdown(sel);
+        });
+      }
+
+      function openCustomDropdown(sel) {
+        if (!sel || !floatingDdMenu) return;
+        const trig = customDdTriggers.get(sel.id);
+        if (!trig) return;
+        if (activeCustomDdSelect === sel && !floatingDdMenu.classList.contains('hidden')) {
+          closeAllCustomDropdowns();
+          return;
+        }
+        closeSortModal();
+        closeAllCustomDropdowns();
+        activeCustomDdSelect = sel;
+        trig.setAttribute('aria-expanded', 'true');
+
+        // Build crisp single-column menu rows mirroring <optgroup> & <option>
+        const chunks = [];
+        const renderOptBtn = (opt) => {
+          const isSel = opt.value === sel.value;
+          return `<button type="button" role="menuitemradio" aria-checked="${isSel ? 'true' : 'false'}" class="rx-pill w-full rounded-xl px-3 py-2 text-xs font-semibold flex items-center justify-between gap-2 text-left" data-rx-dd-val="${escapeHtml(opt.value)}" data-active="${isSel ? 'true' : 'false'}">
+            <span class="truncate">${escapeHtml(opt.textContent.trim())}</span>
+            <span class="shrink-0 text-[11px] ${isSel ? '' : 'hidden'}">✓</span>
+          </button>`;
+        };
+        [...sel.children].forEach((child) => {
+          if (child.tagName === 'OPTGROUP') {
+            chunks.push(`<div class="px-2.5 pt-2 pb-1 text-[10px] font-bold uppercase tracking-wider text-[var(--muted-foreground)]">${escapeHtml(child.label || '')}</div>`);
+            [...child.children].forEach((opt) => { if (opt.tagName === 'OPTION') chunks.push(renderOptBtn(opt)); });
+          } else if (child.tagName === 'OPTION') {
+            chunks.push(renderOptBtn(child));
+          }
+        });
+        floatingDdMenu.innerHTML = chunks.join('');
+        floatingDdMenu.classList.remove('hidden');
+
+        // Position cleanly anchored below (or above if near bottom of phone viewport)
+        const rect = trig.getBoundingClientRect();
+        const pad = 10;
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        const width = Math.min(vw - pad * 2, Math.max(rect.width, 190));
+        const left = Math.max(pad, Math.min(rect.left, vw - width - pad));
+        const spaceBelow = vh - rect.bottom - pad - 6;
+        const spaceAbove = rect.top - pad - 6;
+        const openUp = spaceBelow < 180 && spaceAbove > spaceBelow;
+        const maxH = Math.max(130, Math.min(280, openUp ? spaceAbove : spaceBelow));
+
+        floatingDdMenu.style.width = `${width}px`;
+        floatingDdMenu.style.left = `${left}px`;
+        floatingDdMenu.style.maxHeight = `${maxH}px`;
+        if (openUp) {
+          floatingDdMenu.style.top = 'auto';
+          floatingDdMenu.style.bottom = `${vh - rect.top + 6}px`;
+        } else {
+          floatingDdMenu.style.bottom = 'auto';
+          floatingDdMenu.style.top = `${rect.bottom + 6}px`;
+        }
+
+        const activeBtn = floatingDdMenu.querySelector('[data-active="true"]');
+        if (activeBtn) activeBtn.scrollIntoView({ block: 'nearest' });
+      }
+
+      function initCustomDropdowns() {
+        if (!floatingDdMenu) {
+          floatingDdMenu = document.createElement('div');
+          floatingDdMenu.id = 'rx-floating-dd-menu';
+          floatingDdMenu.setAttribute('role', 'menu');
+          floatingDdMenu.className = 'hidden fixed rx-sheet rounded-2xl p-1.5 shadow-2xl z-[85] overflow-y-auto space-y-0.5';
+          document.body.appendChild(floatingDdMenu);
+
+          floatingDdMenu.addEventListener('click', (e) => {
+            const btn = e.target.closest('[data-rx-dd-val]');
+            if (!btn || !activeCustomDdSelect) return;
+            e.stopPropagation();
+            const sel = activeCustomDdSelect;
+            const nextVal = btn.dataset.rxDdVal;
+            sel.value = nextVal;
+            syncCustomDropdown(sel);
+            closeAllCustomDropdowns();
+            sel.dispatchEvent(new Event('change', { bubbles: true }));
+          });
+        }
+
+        ['filter-alert-coin', 'news-delist-coin', 'alert-coin', 'alert-direction'].forEach((id) => {
+          const sel = document.getElementById(id);
+          if (!sel || customDdTriggers.has(id)) return;
+          const baseCls = sel.className;
+          sel.classList.add('hidden');
+          const trig = document.createElement('button');
+          trig.type = 'button';
+          trig.id = `dd-trigger-${id}`;
+          trig.dataset.rxDdFor = id;
+          trig.className = `${baseCls} flex items-center justify-between gap-2 text-left cursor-pointer`;
+          trig.setAttribute('aria-haspopup', 'menu');
+          trig.setAttribute('aria-expanded', 'false');
+          trig.setAttribute('aria-label', sel.getAttribute('aria-label') || 'Select option');
+          trig.innerHTML = `<span class="rx-dd-label truncate flex-1"></span><span class="opacity-70 text-[10px] shrink-0" aria-hidden="true">▾</span>`;
+          sel.insertAdjacentElement('afterend', trig);
+          customDdTriggers.set(id, trig);
+
+          trig.addEventListener('click', (e) => {
+            e.stopPropagation();
+            openCustomDropdown(sel);
+          });
+          sel.addEventListener('change', () => syncCustomDropdown(sel));
+          syncCustomDropdown(sel);
+        });
+      }
+
+      document.addEventListener('click', (e) => {
+        if (!e.target.closest('#rx-floating-dd-menu') && !e.target.closest('[data-rx-dd-for]')) {
+          closeAllCustomDropdowns();
+        }
+      });
+      window.addEventListener('scroll', (e) => {
+        if (floatingDdMenu && !floatingDdMenu.classList.contains('hidden') && !floatingDdMenu.contains(e.target)) {
+          closeAllCustomDropdowns();
+        }
+      }, true);
+
       window.addEventListener('resize', () => {
+        closeAllCustomDropdowns();
         if (activeNav === 'growth') { const s = getSortedComputedHoldings(); drawGrowthChart([...s].sort((a, b) => b.costBasis - a.costBasis).slice(0, 10)); }
         document.querySelectorAll('[data-price-canvas]').forEach((c) => {
           if (c.offsetParent !== null || (mobileDetailOpen && c.closest('#mobile-detail-content'))) hydrateCanvasChart(c);
         });
       });
       document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') { closeAlertModal(); closeMobileDetailModal(); closeAddCoinModal(); closeVaultModal(); closeSortModal(); }
+        if (e.key === 'Escape') { closeAlertModal(); closeMobileDetailModal(); closeAddCoinModal(); closeVaultModal(); closeSortModal(); closeAllCustomDropdowns(); }
       });
 
       // Auto-refresh immediately when returning to the app on phone
@@ -5256,12 +5431,13 @@
         navigator.serviceWorker.register('./sw.js').catch(() => {});
       }
 
-      // Boot sequence: check device PIN lock -> apply theme & privacy -> render -> start 60s live feed
+      // Boot sequence: check device PIN lock -> apply theme & privacy -> custom dropdowns -> render -> start 60s live feed
       if (localStorage.getItem(PIN_KEY)) {
         document.getElementById('pin-lock-screen').classList.remove('hidden');
       }
       applyTheme();
       applyPrivacyMask();
+      initCustomDropdowns();
       renderAll(false);
       syncLivePrices(true);
       refreshBtcEthMiniCharts(true);
