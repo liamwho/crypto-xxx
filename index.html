@@ -323,8 +323,8 @@
       </button>
 
       <div class="relative flex-1 min-w-0">
-        <svg class="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--muted-foreground)] pointer-events-none" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-        <input id="rx-search" type="search" placeholder="Search coins, tickers, sectors..." class="rx-glass w-full rounded-full pl-10 pr-4 py-2.5 text-sm text-[var(--foreground)] placeholder:text-[var(--muted-foreground)] outline-none focus:border-[var(--primary)]" />
+        <svg class="absolute left-3 top-1/2 -translate-y-1/2 z-10 text-[var(--foreground)] opacity-70 pointer-events-none" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input id="rx-search" type="search" placeholder="Search coins..." class="rx-glass w-full rounded-full pl-9 pr-3.5 py-2.5 text-sm text-[var(--foreground)] placeholder:text-[var(--muted-foreground)] outline-none focus:border-[var(--primary)]" />
       </div>
 
       <button id="btn-theme-toggle" type="button" class="rx-glass-btn w-10 h-10 rounded-full flex items-center justify-center shrink-0" title="Toggle Dark / Light Theme" aria-label="Toggle Theme">
@@ -459,15 +459,10 @@
             <button type="button" class="rx-pill rounded-full px-3 py-1 text-xs" data-pfilter="loss" data-active="false">Down</button>
             <button type="button" class="rx-pill rounded-full px-3 py-1 text-xs" data-pfilter="triggered" data-active="false">Alert Hit</button>
           </div>
-          <select id="portfolio-sort-select" class="rx-glass-btn rounded-full pl-2.5 pr-2 py-1 text-xs font-medium shrink-0 cursor-pointer outline-none" aria-label="Sort portfolio coins" title="Sort portfolio holdings">
-            <option value="pct_desc">% Profit ▼</option>
-            <option value="pct_asc">% Loss ▼</option>
-            <option value="usd_profit_desc">$ Profit ▼</option>
-            <option value="usd_loss_desc">$ Loss ▼</option>
-            <option value="val_desc">Value High ▼</option>
-            <option value="val_asc">Smallest Coin ▲</option>
-            <option value="alpha_asc">Name A–Z</option>
-          </select>
+          <button id="btn-portfolio-sort" type="button" class="rx-glass-btn rounded-full px-3 py-1 text-xs font-medium inline-flex items-center gap-1 shrink-0" aria-haspopup="dialog" aria-controls="modal-sort" title="Sort portfolio holdings">
+            <span id="portfolio-sort-label">% Profit</span>
+            <span class="opacity-70 text-[10px]" aria-hidden="true">▾</span>
+          </button>
         </div>
 
         <!-- THE REVOLUT X ROUNDED PORTFOLIO SHEET -->
@@ -1036,6 +1031,43 @@
             <button id="btn-confirm-paste" type="button" class="rx-btn-primary rounded-full px-5 py-2 text-xs">Save &amp; Load Portfolio</button>
           </div>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: SORT PORTFOLIO SHEET (Theme-matched dark/light bottom sheet) -->
+  <div id="modal-sort" class="hidden fixed inset-0 z-[65] modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="modal-sort-title">
+    <div class="rx-sheet w-full sm:max-w-sm rounded-b-none sm:rounded-[26px] pb-6 sm:pb-4 overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-3.5 border-b border-[color-mix(in_srgb,var(--foreground)_8%,transparent)]">
+        <h2 id="modal-sort-title" class="text-sm font-bold">Sort Portfolio</h2>
+        <button id="btn-close-sort" type="button" class="rx-btn-soft w-8 h-8 rounded-full flex items-center justify-center text-xs" aria-label="Close">✕</button>
+      </div>
+      <div class="grid grid-cols-2 gap-2 p-4">
+        <button type="button" class="rx-pill rounded-2xl px-3.5 py-3 text-xs font-semibold flex items-center justify-between gap-2" data-sort-opt="pct_desc" data-active="true">
+          <span>% Profit</span><span class="sort-check text-[11px]">✓</span>
+        </button>
+        <button type="button" class="rx-pill rounded-2xl px-3.5 py-3 text-xs font-semibold flex items-center justify-between gap-2" data-sort-opt="pct_asc" data-active="false">
+          <span>% Loss</span><span class="sort-check text-[11px] hidden">✓</span>
+        </button>
+        <button type="button" class="rx-pill rounded-2xl px-3.5 py-3 text-xs font-semibold flex items-center justify-between gap-2" data-sort-opt="usd_profit_desc" data-active="false">
+          <span>$ Profit</span><span class="sort-check text-[11px] hidden">✓</span>
+        </button>
+        <button type="button" class="rx-pill rounded-2xl px-3.5 py-3 text-xs font-semibold flex items-center justify-between gap-2" data-sort-opt="usd_loss_desc" data-active="false">
+          <span>$ Loss</span><span class="sort-check text-[11px] hidden">✓</span>
+        </button>
+        <button type="button" class="rx-pill rounded-2xl px-3.5 py-3 text-xs font-semibold flex items-center justify-between gap-2" data-sort-opt="val_desc" data-active="false">
+          <span>High $</span><span class="sort-check text-[11px] hidden">✓</span>
+        </button>
+        <button type="button" class="rx-pill rounded-2xl px-3.5 py-3 text-xs font-semibold flex items-center justify-between gap-2" data-sort-opt="val_asc" data-active="false">
+          <span>Low $</span><span class="sort-check text-[11px] hidden">✓</span>
+        </button>
+        <button type="button" class="col-span-2 rx-pill rounded-2xl px-3.5 py-3 text-xs font-semibold flex items-center justify-between gap-2" data-sort-opt="alpha_asc" data-active="false">
+          <span>A – Z</span>
+          <span class="inline-flex items-center gap-1.5">
+            <span class="opacity-65 font-normal">Alphabetical</span>
+            <span class="sort-check text-[11px] hidden">✓</span>
+          </span>
+        </button>
       </div>
     </div>
   </div>
@@ -2880,8 +2912,23 @@
         }
 
         document.getElementById('dock-alerts-label').textContent = triggeredUnacked.length > 0 ? `Alerts (${triggeredUnacked.length})` : 'Alerts';
-        const sortSel = document.getElementById('portfolio-sort-select');
-        if (sortSel && document.activeElement !== sortSel && sortSel.value !== portfolioSort) sortSel.value = portfolioSort;
+        const SORT_LABELS = {
+          pct_desc: '% Profit',
+          pct_asc: '% Loss',
+          usd_profit_desc: '$ Profit',
+          usd_loss_desc: '$ Loss',
+          val_desc: 'High $',
+          val_asc: 'Low $',
+          alpha_asc: 'A – Z'
+        };
+        const sortLbl = document.getElementById('portfolio-sort-label');
+        if (sortLbl) sortLbl.textContent = SORT_LABELS[portfolioSort] || '% Profit';
+        document.querySelectorAll('[data-sort-opt]').forEach((btn) => {
+          const on = btn.dataset.sortOpt === portfolioSort;
+          btn.setAttribute('data-active', on ? 'true' : 'false');
+          const chk = btn.querySelector('.sort-check');
+          if (chk) chk.classList.toggle('hidden', !on);
+        });
 
         document.getElementById('sound-icon').innerHTML = state.soundEnabled
           ? `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>`
@@ -4827,11 +4874,17 @@
         if (state.soundEnabled) playChime();
       });
       document.getElementById('rx-search').addEventListener('input', (e) => { if (mobileDetailOpen) closeMobileDetailModal(); searchQuery = e.target.value; renderAll(false); });
-      document.getElementById('portfolio-sort-select').addEventListener('change', (e) => {
-        portfolioSort = e.target.value || 'pct_desc';
+      const openSortModal = () => document.getElementById('modal-sort').classList.remove('hidden');
+      const closeSortModal = () => document.getElementById('modal-sort').classList.add('hidden');
+      document.getElementById('btn-portfolio-sort').addEventListener('click', openSortModal);
+      document.getElementById('btn-close-sort').addEventListener('click', closeSortModal);
+      document.getElementById('modal-sort').addEventListener('click', (e) => { if (e.target.id === 'modal-sort') closeSortModal(); });
+      document.querySelectorAll('[data-sort-opt]').forEach((btn) => btn.addEventListener('click', () => {
+        portfolioSort = btn.dataset.sortOpt || 'pct_desc';
         try { localStorage.setItem('rx_portfolio_sort_v1', portfolioSort); } catch (_) {}
+        closeSortModal();
         renderAll(false);
-      });
+      }));
       document.querySelectorAll('[data-pfilter]').forEach((btn) => btn.addEventListener('click', () => {
         portfolioFilter = btn.dataset.pfilter;
         document.querySelectorAll('[data-pfilter]').forEach((b) => b.setAttribute('data-active', b === btn ? 'true' : 'false'));
@@ -5186,7 +5239,7 @@
         });
       });
       document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') { closeAlertModal(); closeMobileDetailModal(); closeAddCoinModal(); closeVaultModal(); }
+        if (e.key === 'Escape') { closeAlertModal(); closeMobileDetailModal(); closeAddCoinModal(); closeVaultModal(); closeSortModal(); }
       });
 
       // Auto-refresh immediately when returning to the app on phone
