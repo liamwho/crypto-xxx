@@ -386,15 +386,19 @@
 
             <h1 id="hero-balance" class="num mask-val text-4xl sm:text-[42px] font-bold tracking-tight leading-tight">$0.00</h1>
 
-            <div class="flex items-center justify-center gap-2 flex-wrap">
+            <div class="flex items-center justify-center gap-1.5 flex-wrap">
               <span id="hero-pnl-pill" class="num text-xs font-semibold px-2.5 py-0.5 rounded-full"></span>
+              <span id="hero-24h-pill" class="hidden num mask-val text-xs font-semibold px-2.5 py-0.5 rounded-full"></span>
               <span id="hero-cost-sub" class="num mask-val text-xs text-[var(--muted-foreground)]"></span>
             </div>
 
-            <div class="flex items-center justify-center gap-1.5 pt-1">
+            <div class="flex items-center justify-center gap-1.5 pt-1 flex-wrap">
               <button id="btn-refresh-now" type="button" class="rx-glass-btn rounded-full px-3 py-1 text-xs font-medium inline-flex items-center gap-1.5" title="Fetch live prices now">
                 <svg id="refresh-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
                 <span>Refresh</span>
+              </button>
+              <button id="btn-currency-toggle" type="button" class="rx-glass-btn rounded-full px-2.5 py-1 text-xs font-semibold inline-flex items-center gap-1" title="Switch display currency (USD / EUR / GBP)" aria-label="Switch Currency">
+                <span id="ccy-label">USD $</span>
               </button>
               <button id="btn-privacy-toggle" type="button" class="rx-glass-btn rounded-full px-2.5 py-1 text-xs font-medium inline-flex items-center gap-1.5" title="Hide / Show balances" aria-label="Toggle Hide Balances">
                 <span id="privacy-icon" aria-hidden="true"></span>
@@ -437,10 +441,11 @@
             </button>
 
             <button id="qa-export" type="button" class="flex flex-col items-center gap-1.5 group">
-              <span class="w-11 h-11 rounded-full rx-glass-btn flex items-center justify-center">
+              <span class="relative w-11 h-11 rounded-full rx-glass-btn flex items-center justify-center">
                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                <span id="backup-dirty-dot" class="hidden absolute -top-0.5 -right-0.5 w-4 h-4 rounded-full text-[10px] font-bold flex items-center justify-center shadow" style="background-color: var(--warning); color: var(--background);" title="Unsaved changes since last backup">!</span>
               </span>
-              <span class="text-xs font-medium text-[var(--muted-foreground)] group-hover:text-[var(--foreground)]">Backup</span>
+              <span id="qa-backup-label" class="text-xs font-medium text-[var(--muted-foreground)] group-hover:text-[var(--foreground)]">Backup</span>
             </button>
           </div>
         </section>
@@ -533,13 +538,15 @@
         <div class="space-y-1">
           <h2 class="text-base font-bold tracking-tight">All Alerts &amp; Reminders</h2>
           <p class="text-xs text-[var(--muted-foreground)]">
-            Live prices are checked every <strong class="text-[var(--foreground)]">60 seconds</strong> against your BTC, ETH, 3x, 10x, and custom targets.
+            Live prices are checked every <strong class="text-[var(--foreground)]">60 seconds</strong> against your BTC, ETH, 3x, 5x, 10x, 20x, and custom targets.
           </p>
         </div>
-        <div class="flex flex-wrap items-center gap-2 shrink-0">
-          <button id="btn-arm-3x" type="button" class="rx-btn-soft rounded-full px-3 py-1.5 text-xs font-medium">Arm All 3x</button>
-          <button id="btn-arm-10x" type="button" class="rx-btn-soft rounded-full px-3 py-1.5 text-xs font-medium">Arm All 10x</button>
-          <button id="btn-enable-notif" type="button" class="rx-btn-soft rounded-full px-3 py-1.5 text-xs font-medium">Desktop Alerts</button>
+        <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+          <button id="btn-arm-3x" type="button" class="rx-btn-soft rounded-full px-2.5 py-1.5 text-xs font-medium">Arm 3x</button>
+          <button id="btn-arm-5x" type="button" class="rx-btn-soft rounded-full px-2.5 py-1.5 text-xs font-medium">Arm 5x</button>
+          <button id="btn-arm-10x" type="button" class="rx-btn-soft rounded-full px-2.5 py-1.5 text-xs font-medium">Arm 10x</button>
+          <button id="btn-arm-20x" type="button" class="rx-btn-soft rounded-full px-2.5 py-1.5 text-xs font-medium">Arm 20x</button>
+          <button id="btn-enable-notif" type="button" class="rx-btn-soft rounded-full px-2.5 py-1.5 text-xs font-medium">Alerts On</button>
           <button id="btn-new-alert-alertsview" type="button" class="rx-btn-primary rounded-full px-3.5 py-1.5 text-xs">+ Custom Alert</button>
         </div>
       </div>
@@ -549,8 +556,10 @@
           <button type="button" class="rx-pill rounded-full px-3 py-1 text-xs" data-afilter="all" data-active="true">All</button>
           <button type="button" class="rx-pill rounded-full px-3 py-1 text-xs" data-afilter="triggered" data-active="false">Triggered</button>
           <button type="button" class="rx-pill rounded-full px-3 py-1 text-xs" data-afilter="btceth" data-active="false">BTC &amp; ETH</button>
-          <button type="button" class="rx-pill rounded-full px-3 py-1 text-xs" data-afilter="3x" data-active="false">3x Target</button>
-          <button type="button" class="rx-pill rounded-full px-3 py-1 text-xs" data-afilter="10x" data-active="false">10x Target</button>
+          <button type="button" class="rx-pill rounded-full px-3 py-1 text-xs" data-afilter="3x" data-active="false">3x</button>
+          <button type="button" class="rx-pill rounded-full px-3 py-1 text-xs" data-afilter="5x" data-active="false">5x</button>
+          <button type="button" class="rx-pill rounded-full px-3 py-1 text-xs" data-afilter="10x" data-active="false">10x</button>
+          <button type="button" class="rx-pill rounded-full px-3 py-1 text-xs" data-afilter="20x" data-active="false">20x</button>
           <button type="button" class="rx-pill rounded-full px-3 py-1 text-xs" data-afilter="custom" data-active="false">My Custom</button>
         </div>
         <div class="flex items-center gap-2 w-full sm:w-auto sm:min-w-[260px]">
@@ -568,24 +577,94 @@
     </section>
 
     <!-- =================================================================== -->
-    <!-- VIEW 3: GROWTH — 3x & 10x PLANNER & SIMULATOR                       -->
+    <!-- VIEW 3: GROWTH — 3x, 5x, 10x, 20x PLANNER, ALLOCATION & LADDER      -->
     <!-- =================================================================== -->
     <section id="view-growth" class="hidden space-y-4">
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <div class="rx-sheet p-4 sm:p-5">
-          <div class="text-xs text-[var(--muted-foreground)]">Live Value / Cost Basis</div>
-          <div id="growth-cur-val" class="num text-2xl font-bold mt-1">$0.00</div>
-          <div id="growth-cost-sub" class="num text-xs text-[var(--muted-foreground)] mt-1"></div>
+      <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+        <div class="rx-sheet p-3.5 col-span-2 sm:col-span-1">
+          <div class="text-[11px] text-[var(--muted-foreground)]">Live / Cost Basis</div>
+          <div id="growth-cur-val" class="num mask-val text-lg font-bold mt-1">$0.00</div>
+          <div id="growth-cost-sub" class="num mask-val text-[11px] text-[var(--muted-foreground)] mt-0.5"></div>
         </div>
-        <div class="rx-sheet p-4 sm:p-5">
-          <div class="text-xs text-[var(--muted-foreground)]">Portfolio at 3x Cost</div>
-          <div id="growth-3x-val" class="num text-2xl font-bold mt-1">$0.00</div>
-          <div id="growth-3x-profit" class="num text-xs font-semibold mt-1" style="color: var(--success);"></div>
+        <div class="rx-sheet p-3.5">
+          <div class="text-[11px] text-[var(--muted-foreground)]">At 3x Cost</div>
+          <div id="growth-3x-val" class="num mask-val text-lg font-bold mt-1">$0.00</div>
+          <div id="growth-3x-profit" class="num mask-val text-[11px] font-semibold mt-0.5" style="color: var(--success);"></div>
         </div>
-        <div class="rx-sheet p-4 sm:p-5">
-          <div class="text-xs text-[var(--muted-foreground)]">Portfolio at 10x Cost</div>
-          <div id="growth-10x-val" class="num text-2xl font-bold mt-1">$0.00</div>
-          <div id="growth-10x-profit" class="num text-xs font-semibold mt-1" style="color: var(--success);"></div>
+        <div class="rx-sheet p-3.5">
+          <div class="text-[11px] text-[var(--muted-foreground)]">At 5x Cost</div>
+          <div id="growth-5x-val" class="num mask-val text-lg font-bold mt-1">$0.00</div>
+          <div id="growth-5x-profit" class="num mask-val text-[11px] font-semibold mt-0.5" style="color: var(--success);"></div>
+        </div>
+        <div class="rx-sheet p-3.5">
+          <div class="text-[11px] text-[var(--muted-foreground)]">At 10x Cost</div>
+          <div id="growth-10x-val" class="num mask-val text-lg font-bold mt-1">$0.00</div>
+          <div id="growth-10x-profit" class="num mask-val text-[11px] font-semibold mt-0.5" style="color: var(--success);"></div>
+        </div>
+        <div class="rx-sheet p-3.5">
+          <div class="text-[11px] text-[var(--muted-foreground)]">At 20x Cost</div>
+          <div id="growth-20x-val" class="num mask-val text-lg font-bold mt-1">$0.00</div>
+          <div id="growth-20x-profit" class="num mask-val text-[11px] font-semibold mt-0.5" style="color: var(--success);"></div>
+        </div>
+      </div>
+
+      <!-- UPGRADE 4A: SECTOR ALLOCATION BREAKDOWN -->
+      <div class="rx-sheet p-4 sm:p-5 space-y-3">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <div>
+            <h2 class="text-base font-bold">Portfolio Sector Allocation</h2>
+            <p id="alloc-concentration-note" class="text-xs text-[var(--muted-foreground)] mt-0.5">Live breakdown across your holdings</p>
+          </div>
+          <span id="alloc-coin-count" class="text-xs px-2.5 py-0.5 rounded-full badge-muted font-medium">0 Coins</span>
+        </div>
+        <div id="alloc-bar" class="w-full h-3 rounded-full overflow-hidden flex gap-0.5 rx-progress-track"></div>
+        <div id="alloc-legend" class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs"></div>
+      </div>
+
+      <!-- UPGRADE 4B: INTERACTIVE TAKE-PROFIT EXIT LADDER (3x, 5x, 10x, 20x) -->
+      <div class="rx-sheet p-4 sm:p-5 space-y-3.5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold">Take-Profit Exit Ladder</h2>
+            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">Plan staged exits across 3x, 5x, 10x &amp; 20x milestones</p>
+          </div>
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <button type="button" class="rx-pill rounded-full px-2.5 py-1 text-[11px] font-medium" data-ladder-preset="balanced" data-active="true">25 / 25 / 25 / 25</button>
+            <button type="button" class="rx-pill rounded-full px-2.5 py-1 text-[11px] font-medium" data-ladder-preset="conservative" data-active="false">40 / 30 / 20 / 10</button>
+            <button type="button" class="rx-pill rounded-full px-2.5 py-1 text-[11px] font-medium" data-ladder-preset="moonbag" data-active="false">15 / 20 / 30 / 35</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+          <label class="rx-subcard p-2.5 space-y-1 block">
+            <span class="text-[11px] text-[var(--muted-foreground)]">Sell % at 3x</span>
+            <div class="flex items-center gap-1"><input id="ladder-pct-3x" type="number" min="0" max="100" step="5" value="25" class="rx-input w-full rounded-xl px-2.5 py-1.5 text-xs font-bold num" /><span class="text-[var(--muted-foreground)]">%</span></div>
+          </label>
+          <label class="rx-subcard p-2.5 space-y-1 block">
+            <span class="text-[11px] text-[var(--muted-foreground)]">Sell % at 5x</span>
+            <div class="flex items-center gap-1"><input id="ladder-pct-5x" type="number" min="0" max="100" step="5" value="25" class="rx-input w-full rounded-xl px-2.5 py-1.5 text-xs font-bold num" /><span class="text-[var(--muted-foreground)]">%</span></div>
+          </label>
+          <label class="rx-subcard p-2.5 space-y-1 block">
+            <span class="text-[11px] text-[var(--muted-foreground)]">Sell % at 10x</span>
+            <div class="flex items-center gap-1"><input id="ladder-pct-10x" type="number" min="0" max="100" step="5" value="25" class="rx-input w-full rounded-xl px-2.5 py-1.5 text-xs font-bold num" /><span class="text-[var(--muted-foreground)]">%</span></div>
+          </label>
+          <label class="rx-subcard p-2.5 space-y-1 block">
+            <span class="text-[11px] text-[var(--muted-foreground)]">Sell % at 20x</span>
+            <div class="flex items-center gap-1"><input id="ladder-pct-20x" type="number" min="0" max="100" step="5" value="25" class="rx-input w-full rounded-xl px-2.5 py-1.5 text-xs font-bold num" /><span class="text-[var(--muted-foreground)]">%</span></div>
+          </label>
+        </div>
+
+        <div id="ladder-rows" class="divide-y divide-[color-mix(in_srgb,var(--foreground)_7%,transparent)] text-xs"></div>
+
+        <div class="rx-subcard p-3 flex items-center justify-between gap-2 flex-wrap text-xs">
+          <div>
+            <span class="text-[var(--muted-foreground)]">Total Ladder Cash-Out</span>
+            <div id="ladder-total-cash" class="num mask-val text-base font-bold mt-0.5" style="color: var(--success);">$0.00</div>
+          </div>
+          <div class="text-right">
+            <span id="ladder-pct-status" class="text-[11px] font-semibold">100% allocated</span>
+            <div id="ladder-total-profit" class="num mask-val text-xs text-[var(--muted-foreground)] mt-0.5"></div>
+          </div>
         </div>
       </div>
 
@@ -593,13 +672,15 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
             <h2 class="text-base font-bold">What-If Price Simulator</h2>
-            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">Simulate price moves to test your 3x, 10x, and custom reminders — click Live to resume real prices</p>
+            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">Simulate price moves to test your 3x, 5x, 10x, 20x, and custom reminders — click Live to resume</p>
           </div>
           <div class="flex items-center gap-1.5 flex-wrap">
             <button id="sim-preset-live" type="button" class="rx-btn-accent rounded-full px-3 py-1 text-xs">Resume Live</button>
-            <button id="sim-preset-1x" type="button" class="rx-btn-soft rounded-full px-3 py-1 text-xs font-medium">1x Cost</button>
-            <button id="sim-preset-3x" type="button" class="rx-btn-soft rounded-full px-3 py-1 text-xs font-semibold">3x Alert</button>
-            <button id="sim-preset-10x" type="button" class="rx-btn-primary rounded-full px-3 py-1 text-xs">10x Alert</button>
+            <button id="sim-preset-1x" type="button" class="rx-btn-soft rounded-full px-2.5 py-1 text-xs font-medium">1x</button>
+            <button id="sim-preset-3x" type="button" class="rx-btn-soft rounded-full px-2.5 py-1 text-xs font-semibold">3x</button>
+            <button id="sim-preset-5x" type="button" class="rx-btn-soft rounded-full px-2.5 py-1 text-xs font-semibold">5x</button>
+            <button id="sim-preset-10x" type="button" class="rx-btn-soft rounded-full px-2.5 py-1 text-xs font-semibold">10x</button>
+            <button id="sim-preset-20x" type="button" class="rx-btn-primary rounded-full px-2.5 py-1 text-xs font-semibold">20x</button>
           </div>
         </div>
 
@@ -608,9 +689,9 @@
             <span class="text-[var(--muted-foreground)]">Simulated Multiplier vs Cost Price</span>
             <span id="sim-slider-readout" class="num font-semibold">Live Prices Active</span>
           </div>
-          <input id="sim-global-slider" type="range" min="0.2" max="12" step="0.1" value="1" class="w-full accent-[var(--primary)] cursor-pointer" />
+          <input id="sim-global-slider" type="range" min="0.2" max="20" step="0.1" value="1" class="w-full accent-[var(--primary)] cursor-pointer" />
           <div class="flex justify-between text-xs text-[var(--muted-foreground)] num">
-            <span>0.2x</span><span>1x</span><span>3x</span><span>6x</span><span>10x</span><span>12x</span>
+            <span>0.2x</span><span>1x</span><span>3x</span><span>5x</span><span>10x</span><span>20x</span>
           </div>
         </div>
       </div>
@@ -633,9 +714,9 @@
       </div>
 
       <div class="rx-sheet overflow-hidden">
-        <div class="px-5 py-3.5 border-b border-[color-mix(in_srgb,var(--foreground)_8%,transparent)] flex items-center justify-between">
-          <h2 class="text-sm font-bold">All Coins — 3x &amp; 10x Targets</h2>
-          <span class="text-xs text-[var(--muted-foreground)]">Auto-ordered by % profit</span>
+        <div class="px-5 py-3.5 border-b border-[color-mix(in_srgb,var(--foreground)_8%,transparent)] flex items-center justify-between gap-2">
+          <h2 class="text-sm font-bold">All Coins — 3x, 5x, 10x &amp; 20x Targets</h2>
+          <span class="text-xs text-[var(--muted-foreground)] whitespace-nowrap shrink-0">Scroll right →</span>
         </div>
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse text-xs sm:text-sm">
@@ -644,8 +725,10 @@
                 <th class="py-2.5 pl-5 pr-3 font-medium">Coin</th>
                 <th class="py-2.5 px-3 font-medium text-right">Return</th>
                 <th class="py-2.5 px-3 font-medium text-right">Avg Cost</th>
-                <th class="py-2.5 px-3 font-medium text-right">3x Price / Profit</th>
-                <th class="py-2.5 pl-3 pr-5 font-medium text-right">10x Price / Profit</th>
+                <th class="py-2.5 px-3 font-medium text-right">3x</th>
+                <th class="py-2.5 px-3 font-medium text-right">5x</th>
+                <th class="py-2.5 px-3 font-medium text-right">10x</th>
+                <th class="py-2.5 pl-3 pr-5 font-medium text-right">20x</th>
               </tr>
             </thead>
             <tbody id="growth-matrix-body" class="divide-y divide-[color-mix(in_srgb,var(--foreground)_6%,transparent)]"></tbody>
@@ -674,6 +757,34 @@
     <!-- VIEW 5: CRYPTO NEWS HUB + PORTFOLIO DELIST WATCH                 -->
     <!-- ================================================================ -->
     <section id="view-news" class="hidden space-y-4">
+      <!-- UPGRADE 3: LIVE MARKET PULSE (Fear & Greed + BTC/ETH Dominance) -->
+      <div id="market-pulse-card" class="rx-sheet p-4 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="text-xs font-bold uppercase tracking-wider text-[var(--muted-foreground)]">Market Pulse</span>
+            <span id="pulse-fg-badge" class="text-[11px] px-2 py-0.5 rounded-full badge-muted font-semibold">Loading…</span>
+          </div>
+          <span id="pulse-fg-score" class="num text-xs font-bold text-[var(--foreground)]">— / 100</span>
+        </div>
+        <div class="relative w-full h-2 rounded-full overflow-hidden rx-progress-track">
+          <div id="pulse-fg-bar" class="h-full rounded-full transition-all duration-300" style="width: 50%; background: var(--warning);"></div>
+        </div>
+        <div class="grid grid-cols-3 gap-2 text-center text-xs num">
+          <div class="rx-subcard py-2 px-1.5">
+            <div class="text-[11px] text-[var(--muted-foreground)]">BTC Dom</div>
+            <div id="pulse-btc-dom" class="font-bold mt-0.5">—</div>
+          </div>
+          <div class="rx-subcard py-2 px-1.5">
+            <div class="text-[11px] text-[var(--muted-foreground)]">ETH Dom</div>
+            <div id="pulse-eth-dom" class="font-bold mt-0.5">—</div>
+          </div>
+          <div class="rx-subcard py-2 px-1.5">
+            <div class="text-[11px] text-[var(--muted-foreground)]">Market 24h</div>
+            <div id="pulse-mkt-24h" class="font-bold mt-0.5">—</div>
+          </div>
+        </div>
+      </div>
+
       <div class="rx-sheet p-4 sm:p-5 space-y-3">
         <div class="flex items-center justify-between gap-2">
           <div>
@@ -862,15 +973,24 @@
           </div>
         </div>
 
-        <div class="flex items-center gap-4 text-xs pt-0.5">
-          <label class="inline-flex items-center gap-2 cursor-pointer">
+        <div class="flex flex-wrap items-center gap-3 text-xs pt-0.5">
+          <label class="inline-flex items-center gap-1.5 cursor-pointer">
             <input id="add-arm-3x" type="checkbox" checked class="accent-[var(--primary)]" />
-            <span>Auto-arm 3x alert</span>
+            <span>3x</span>
           </label>
-          <label class="inline-flex items-center gap-2 cursor-pointer">
+          <label class="inline-flex items-center gap-1.5 cursor-pointer">
+            <input id="add-arm-5x" type="checkbox" checked class="accent-[var(--primary)]" />
+            <span>5x</span>
+          </label>
+          <label class="inline-flex items-center gap-1.5 cursor-pointer">
             <input id="add-arm-10x" type="checkbox" checked class="accent-[var(--primary)]" />
-            <span>Auto-arm 10x alert</span>
+            <span>10x</span>
           </label>
+          <label class="inline-flex items-center gap-1.5 cursor-pointer">
+            <input id="add-arm-20x" type="checkbox" checked class="accent-[var(--primary)]" />
+            <span>20x</span>
+          </label>
+          <span class="text-[var(--muted-foreground)]">Auto-arm alerts</span>
         </div>
 
         <div class="rx-subcard p-3.5 grid grid-cols-3 gap-2 text-xs num">
@@ -883,7 +1003,7 @@
             <div id="add-prev-val" class="font-bold mt-0.5">—</div>
           </div>
           <div class="text-right">
-            <div class="text-[var(--muted-foreground)]">3x / 10x Price</div>
+            <div class="text-[var(--muted-foreground)]">3x · 5x · 10x · 20x</div>
             <div id="add-prev-targets" class="font-bold mt-0.5">—</div>
           </div>
         </div>
@@ -986,6 +1106,10 @@
         <button id="btn-close-vault" type="button" class="rx-btn-soft w-8 h-8 rounded-full flex items-center justify-center" aria-label="Close">✕</button>
       </div>
       <div class="p-5 space-y-4">
+        <div id="vault-dirty-banner" class="hidden rounded-2xl px-3.5 py-2.5 text-xs font-semibold flex items-center gap-2" style="background-color: color-mix(in srgb, var(--warning) 16%, var(--card)); border: 1px solid color-mix(in srgb, var(--warning) 44%, transparent); color: var(--warning);">
+          <span>⚠</span>
+          <span>You’ve edited coins or alerts since your last backup — save or copy a fresh backup below.</span>
+        </div>
         <div class="rx-subcard p-3.5 text-xs text-[var(--muted-foreground)] leading-relaxed">
           <strong class="text-[var(--foreground)]">100% Private on Your Phone:</strong> Your holdings, average cost prices, and alerts stay strictly in this device’s local storage—never sent to any server.
         </div>
@@ -2080,6 +2204,7 @@
       }
 
       function renderNewsHubView(forceFetch = false) {
+        renderMarketPulseCard(forceFetch);
         syncNewsDelistCoinSelect();
         syncAllCustomDropdowns();
         const cfg = resolveNewsHubConfig();
@@ -2517,32 +2642,238 @@
       }
 
       // =========================================================================
-      // 3. FORMATTING & MATH HELPERS
+      // 3. CURRENCY FX, BACKUP REMINDER, MARKET PULSE, LADDER & MATH HELPERS
       // =========================================================================
+      const CCY_KEY = 'rx_display_ccy_v1';
+      const FX_CACHE_KEY = 'rx_fx_rates_v1';
+      const BACKUP_DIRTY_KEY = 'rx_backup_dirty_v1';
+      const LADDER_KEY = 'rx_tp_ladder_v1';
+      const CCY_ORDER = ['USD', 'EUR', 'GBP'];
+      const CCY_META = {
+        USD: { sym: '$', label: 'USD $' },
+        EUR: { sym: '€', label: 'EUR €' },
+        GBP: { sym: '£', label: 'GBP £' }
+      };
+      let displayCurrency = CCY_ORDER.includes(localStorage.getItem(CCY_KEY)) ? localStorage.getItem(CCY_KEY) : 'USD';
+      let fxRates = (() => {
+        try {
+          const raw = JSON.parse(localStorage.getItem(FX_CACHE_KEY) || 'null');
+          if (raw && raw.EUR > 0 && raw.GBP > 0) return { USD: 1, EUR: Number(raw.EUR), GBP: Number(raw.GBP), fetchedAt: Number(raw.fetchedAt || 0) };
+        } catch (_) {}
+        return { USD: 1, EUR: 0.936, GBP: 0.784, fetchedAt: 0 };
+      })();
+
+      function getFxRate() { return fxRates[displayCurrency] || 1; }
+      function getCcySymbol() { return (CCY_META[displayCurrency] || CCY_META.USD).sym; }
+
+      async function refreshFxRates(force = false) {
+        if (!force && fxRates.fetchedAt && (Date.now() - fxRates.fetchedAt) < 6 * 3600_000) return fxRates;
+        try {
+          const d = await fetchJsonWithTimeout('https://open.er-api.com/v6/latest/USD', 6000);
+          if (d?.rates?.EUR > 0 && d?.rates?.GBP > 0) {
+            fxRates = { USD: 1, EUR: Number(d.rates.EUR), GBP: Number(d.rates.GBP), fetchedAt: Date.now() };
+            try { localStorage.setItem(FX_CACHE_KEY, JSON.stringify(fxRates)); } catch (_) {}
+            if (displayCurrency !== 'USD') renderAll(false);
+            return fxRates;
+          }
+        } catch (_) {}
+        try {
+          const d = await fetchJsonWithTimeout('https://api.frankfurter.app/latest?from=USD&to=EUR,GBP', 6000);
+          if (d?.rates?.EUR > 0 && d?.rates?.GBP > 0) {
+            fxRates = { USD: 1, EUR: Number(d.rates.EUR), GBP: Number(d.rates.GBP), fetchedAt: Date.now() };
+            try { localStorage.setItem(FX_CACHE_KEY, JSON.stringify(fxRates)); } catch (_) {}
+            if (displayCurrency !== 'USD') renderAll(false);
+          }
+        } catch (_) {}
+        return fxRates;
+      }
+
+      // Smart Backup Reminder Dot
+      function isBackupDirty() { return localStorage.getItem(BACKUP_DIRTY_KEY) === '1'; }
+      function syncBackupDirtyUi() {
+        const dirty = isBackupDirty() && state.holdings.length > 0;
+        const dot = document.getElementById('backup-dirty-dot');
+        if (dot) dot.classList.toggle('hidden', !dirty);
+        const lbl = document.getElementById('qa-backup-label');
+        if (lbl) lbl.style.color = dirty ? 'var(--warning)' : '';
+        const banner = document.getElementById('vault-dirty-banner');
+        if (banner) banner.classList.toggle('hidden', !dirty);
+      }
+      function markBackupDirty() {
+        try { localStorage.setItem(BACKUP_DIRTY_KEY, '1'); } catch (_) {}
+        syncBackupDirtyUi();
+      }
+      function clearBackupDirty() {
+        try { localStorage.setItem(BACKUP_DIRTY_KEY, '0'); } catch (_) {}
+        syncBackupDirtyUi();
+      }
+
+      // Market Pulse (Fear & Greed + BTC/ETH Dominance + 24h Market Cap)
+      let marketPulseData = null;
+      let marketPulseInFlight = null;
+      async function fetchMarketPulse(force = false) {
+        if (!force && marketPulseData && (Date.now() - marketPulseData.fetchedAt) < 15 * 60_000) return marketPulseData;
+        if (!force && marketPulseInFlight) return marketPulseInFlight;
+        marketPulseInFlight = (async () => {
+          const out = { fgVal: null, fgClass: '', btcDom: null, ethDom: null, mcap24h: null, fetchedAt: Date.now() };
+          const [fgRes, cgRes] = await Promise.allSettled([
+            fetchJsonWithTimeout('https://api.alternative.me/fng/?limit=1', 6000),
+            fetchJsonWithTimeout('https://api.coingecko.com/api/v3/global', 6000)
+          ]);
+          if (fgRes.status === 'fulfilled' && Array.isArray(fgRes.value?.data) && fgRes.value.data[0]) {
+            out.fgVal = parseInt(fgRes.value.data[0].value, 10);
+            out.fgClass = String(fgRes.value.data[0].value_classification || '');
+          }
+          if (cgRes.status === 'fulfilled' && cgRes.value?.data) {
+            const g = cgRes.value.data;
+            if (isFinite(g.market_cap_percentage?.btc)) out.btcDom = Number(g.market_cap_percentage.btc);
+            if (isFinite(g.market_cap_percentage?.eth)) out.ethDom = Number(g.market_cap_percentage.eth);
+            if (isFinite(g.market_cap_change_percentage_24h_usd)) out.mcap24h = Number(g.market_cap_change_percentage_24h_usd);
+          }
+          if (out.btcDom === null) {
+            try {
+              const cp = await fetchJsonWithTimeout('https://api.coinpaprika.com/v1/global', 6000);
+              if (isFinite(cp?.bitcoin_dominance_percentage)) out.btcDom = Number(cp.bitcoin_dominance_percentage);
+              if (isFinite(cp?.market_cap_change_24h)) out.mcap24h = Number(cp.market_cap_change_24h);
+            } catch (_) {}
+          }
+          marketPulseData = out;
+          return out;
+        })();
+        try { return await marketPulseInFlight; } finally { marketPulseInFlight = null; }
+      }
+
+      function renderMarketPulseCard(force = false) {
+        const badge = document.getElementById('pulse-fg-badge');
+        const score = document.getElementById('pulse-fg-score');
+        const bar = document.getElementById('pulse-fg-bar');
+        const btcEl = document.getElementById('pulse-btc-dom');
+        const ethEl = document.getElementById('pulse-eth-dom');
+        const mktEl = document.getElementById('pulse-mkt-24h');
+        if (!badge) return;
+
+        if (!marketPulseData || force || (Date.now() - marketPulseData.fetchedAt) >= 15 * 60_000) {
+          fetchMarketPulse(force).then(() => { if (activeNav === 'news') renderMarketPulseCard(false); });
+          if (!marketPulseData) return;
+        }
+        const d = marketPulseData;
+        if (isFinite(d.fgVal)) {
+          const v = Math.max(0, Math.min(100, d.fgVal));
+          const tone = v <= 25 ? 'var(--error)' : (v <= 45 ? 'var(--warning)' : (v <= 55 ? 'var(--muted-foreground)' : 'var(--success)'));
+          const cls = v <= 25 ? 'badge-down' : (v <= 45 ? 'badge-warn' : (v <= 55 ? 'badge-muted' : 'badge-up'));
+          badge.className = `text-[11px] px-2 py-0.5 rounded-full font-semibold ${cls}`;
+          badge.textContent = d.fgClass || (v <= 45 ? 'Fear' : 'Greed');
+          score.textContent = `${v} / 100`;
+          if (bar) { bar.style.width = `${Math.max(6, v)}%`; bar.style.background = tone; }
+        } else {
+          badge.textContent = 'Unavailable';
+        }
+        if (btcEl) btcEl.textContent = isFinite(d.btcDom) ? `${d.btcDom.toFixed(1)}%` : '—';
+        if (ethEl) ethEl.textContent = isFinite(d.ethDom) ? `${d.ethDom.toFixed(1)}%` : '—';
+        if (mktEl) {
+          if (isFinite(d.mcap24h)) {
+            mktEl.textContent = `${d.mcap24h >= 0 ? '+' : ''}${d.mcap24h.toFixed(2)}%`;
+            mktEl.style.color = d.mcap24h >= 0 ? 'var(--success)' : 'var(--error)';
+          } else {
+            mktEl.textContent = '—';
+            mktEl.style.color = '';
+          }
+        }
+      }
+
+      // Built-in 3x, 5x, 10x, 20x Milestones (in order) + Auto-Migration for Existing Saved Portfolios
+      const MILESTONE_TIERS = [
+        { kind: '3x',  mult: 3,  label: '3x Cost Reminder',  note: 'Remind me when {SYM} hits 3x cost price' },
+        { kind: '5x',  mult: 5,  label: '5x Cost Reminder',  note: 'Remind me when {SYM} hits 5x cost price' },
+        { kind: '10x', mult: 10, label: '10x Cost Reminder', note: 'Remind me when {SYM} hits 10x cost price' },
+        { kind: '20x', mult: 20, label: '20x Cost Reminder', note: 'Remind me when {SYM} hits 20x cost price' }
+      ];
+      function ensureMilestoneAlerts(persist = false) {
+        if (!Array.isArray(state?.holdings) || !Array.isArray(state?.alerts)) return;
+        let changed = false;
+        state.holdings.forEach((h) => {
+          MILESTONE_TIERS.forEach((t) => {
+            const exists = state.alerts.some((a) => !a.isMarketWatch && a.coinId === h.id && a.kind === t.kind);
+            if (!exists) {
+              state.alerts.push({
+                id: `${h.id}-${t.kind}`,
+                coinId: h.id,
+                isMarketWatch: false,
+                kind: t.kind,
+                mode: 'multiplier',
+                direction: 'above',
+                value: t.mult,
+                active: true,
+                acknowledged: false,
+                note: t.note.replace('{SYM}', h.symbol),
+                createdAt: Date.now()
+              });
+              changed = true;
+            }
+          });
+        });
+        if (changed && persist) saveState();
+      }
+
+      // Take-Profit Exit Ladder state (3x, 5x, 10x, 20x)
+      const LADDER_PRESETS = {
+        balanced:     { '3x': 25, '5x': 25, '10x': 25, '20x': 25 },
+        conservative: { '3x': 40, '5x': 30, '10x': 20, '20x': 10 },
+        moonbag:      { '3x': 15, '5x': 20, '10x': 30, '20x': 35 }
+      };
+      let ladderPcts = (() => {
+        try {
+          const p = JSON.parse(localStorage.getItem(LADDER_KEY) || 'null');
+          if (p && typeof p['3x'] === 'number') return { '3x': p['3x'], '5x': p['5x'] ?? 25, '10x': p['10x'] ?? 25, '20x': p['20x'] ?? 25 };
+        } catch (_) {}
+        return { ...LADDER_PRESETS.balanced };
+      })();
+      function saveLadderPcts() {
+        try { localStorage.setItem(LADDER_KEY, JSON.stringify(ladderPcts)); } catch (_) {}
+      }
+
+      function classifySector(categoryStr, symbolStr = '') {
+        const c = String(categoryStr || '').toLowerCase();
+        const s = String(symbolStr || '').toUpperCase();
+        if (/rwa|treasury|real-world/.test(c) || /^(ONDO|OM|CFG|POLYX|MPL|PENDLE)$/.test(s)) return 'RWA';
+        if (/ai|depin|gpu|compute|data|storage|oracle/.test(c) || /^(RENDER|RNDR|TAO|FET|ASI|AKT|GRT|FIL|AR|HNT|LINK|PYTH|IO|NEAR|WLD|VIRTUAL)$/.test(s)) return 'AI / DePIN';
+        if (/meme/.test(c) || /^(DOGE|SHIB|PEPE|WIF|BONK|FLOKI|SPX|SPX6900|BRETT|POPCAT|MOG|PENGU|TRUMP|FARTCOIN)$/.test(s)) return 'Meme';
+        if (/layer-1|layer-2|l1|l2|rollup|interchain|bridge|interop|cross-chain|smart contract|payment/.test(c) || /^(BTC|ETH|SOL|ADA|XRP|SUI|AVAX|DOT|ATOM|HBAR|KAS|TON|TRX|APT|SEI|ARB|OP|MATIC|POL|ALGO|XLM|LTC|BCH|ICP|INJ)$/.test(s)) return 'L1 / L2 / Infra';
+        if (/gaming|metaverse|nft/.test(c) || /^(IMX|GALA|SAND|MANA|AXS|BEAM|SUPER|ILV|RON)$/.test(s)) return 'Gaming / NFT';
+        if (/defi|dex|yield|staking|perp|liquidity|stable/.test(c) || /^(UNI|AAVE|MKR|SKY|LDO|JUP|RAY|ENA|HYPE|CRV|COMP|SNX|GMX|AERO|CAKE|RUNE)$/.test(s)) return 'DeFi';
+        return 'Other';
+      }
+
       function fmtUsd(val, compact = false) {
-        if (!isFinite(val)) return '$0.00';
-        const abs = Math.abs(val);
-        const sign = val < 0 ? '-' : '';
-        if (compact && abs >= 1000000) return `${sign}$${(abs / 1000000).toFixed(2)}M`;
-        if (compact && abs >= 100000) return `${sign}$${(abs / 1000).toFixed(1)}k`;
-        if (abs > 0 && abs < 0.01) return `${sign}$${abs.toFixed(6)}`;
-        return `${sign}$${abs.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+        const sym = getCcySymbol();
+        if (!isFinite(val)) return `${sym}0.00`;
+        const conv = val * getFxRate();
+        const abs = Math.abs(conv);
+        const sign = conv < 0 ? '-' : '';
+        if (compact && abs >= 1000000) return `${sign}${sym}${(abs / 1000000).toFixed(2)}M`;
+        if (compact && abs >= 100000) return `${sign}${sym}${(abs / 1000).toFixed(1)}k`;
+        if (abs > 0 && abs < 0.01) return `${sign}${sym}${abs.toFixed(6)}`;
+        return `${sign}${sym}${abs.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
       }
       function fmtSignedUsd(val) {
-        if (!isFinite(val) || Math.abs(val) < 0.0000001) return '$0.00';
-        const prefix = val > 0 ? '+' : '-';
-        const abs = Math.abs(val);
-        if (abs < 0.01) return `${prefix}$${abs.toFixed(6)}`;
-        return `${prefix}$${abs.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+        const sym = getCcySymbol();
+        if (!isFinite(val) || Math.abs(val) < 0.0000001) return `${sym}0.00`;
+        const conv = val * getFxRate();
+        const prefix = conv > 0 ? '+' : '-';
+        const abs = Math.abs(conv);
+        if (abs < 0.01) return `${prefix}${sym}${abs.toFixed(6)}`;
+        return `${prefix}${sym}${abs.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
       }
       function fmtPrice(p) {
         if (!isFinite(p) || p === null || p === 0) return '—';
-        const abs = Math.abs(p);
-        if (abs >= 100) return '$' + p.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-        if (abs >= 1) return '$' + p.toFixed(3);
-        if (abs >= 0.01) return '$' + p.toFixed(4);
-        if (abs >= 0.0001) return '$' + p.toFixed(6);
-        return '$' + p.toFixed(7);
+        const sym = getCcySymbol();
+        const conv = p * getFxRate();
+        const abs = Math.abs(conv);
+        if (abs >= 100) return sym + conv.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        if (abs >= 1) return sym + conv.toFixed(3);
+        if (abs >= 0.01) return sym + conv.toFixed(4);
+        if (abs >= 0.0001) return sym + conv.toFixed(6);
+        return sym + conv.toFixed(7);
       }
       function fmtQty(q) {
         if (!isFinite(q)) return '0';
@@ -2570,8 +2901,8 @@
         const multiple = h.costPrice > 0 ? h.currentPrice / h.costPrice : 0;
         return {
           ...h, currentValue, costBasis, profit, pnlPct, multiple,
-          price3x: h.costPrice * 3, price10x: h.costPrice * 10,
-          profit3x: costBasis * 2, profit10x: costBasis * 9
+          price3x: h.costPrice * 3, price5x: h.costPrice * 5, price10x: h.costPrice * 10, price20x: h.costPrice * 20,
+          profit3x: costBasis * 2, profit5x: costBasis * 4, profit10x: costBasis * 9, profit20x: costBasis * 19
         };
       }
 
@@ -2642,7 +2973,9 @@
 
         let label = '';
         if (alert.kind === '3x') label = '3x Cost Price Alert';
+        else if (alert.kind === '5x') label = '5x Cost Price Alert';
         else if (alert.kind === '10x') label = '10x Cost Price Alert';
+        else if (alert.kind === '20x') label = '20x Cost Price Alert';
         else if (alert.mode === 'multiplier') label = `${alert.value}x Cost Price`;
         else if (alert.mode === 'price') label = `Price ${alert.direction === 'above' ? '≥' : '≤'} ${fmtPrice(targetPrice)}`;
         else if (alert.mode === 'pct') label = `Return ${alert.direction === 'above' ? '≥' : '≤'} ${fmtPct(alert.value)}`;
@@ -2823,9 +3156,10 @@
             ? `<span class="num text-[11px] font-semibold px-1.5 py-0.5 rounded-full ${isUp ? 'badge-up' : 'badge-down'}">${chg >= 0 ? '▲' : '▼'} ${Math.abs(chg).toFixed(1)}%</span>`
             : `<span class="text-[11px] px-1.5 py-0.5 rounded-full badge-muted">Live</span>`;
 
-          const priceDisplay = m.currentPrice !== null
-            ? (m.currentPrice >= 10000
-                ? '$' + Math.round(m.currentPrice).toLocaleString('en-US')
+          const convPrice = m.currentPrice !== null ? m.currentPrice * getFxRate() : null;
+          const priceDisplay = convPrice !== null
+            ? (convPrice >= 10000
+                ? getCcySymbol() + Math.round(convPrice).toLocaleString('en-US')
                 : fmtPrice(m.currentPrice))
             : 'Loading...';
 
@@ -2878,7 +3212,21 @@
       function renderTopAndHero(holdings, alerts, triggeredUnacked) {
         let totalVal = 0;
         let totalCost = 0;
-        holdings.forEach((h) => { totalVal += h.currentValue; totalCost += h.costBasis; });
+        let totalPrev24 = 0;
+        let totalCur24 = 0;
+        let has24h = false;
+        holdings.forEach((h) => {
+          totalVal += h.currentValue;
+          totalCost += h.costBasis;
+          const c24 = (typeof h.change24h === 'number' && isFinite(h.change24h))
+            ? h.change24h
+            : lastLivePricesMap[String(h.cgId || h.id).toLowerCase()]?.usd_24h_change;
+          if (typeof c24 === 'number' && isFinite(c24) && c24 > -99.9 && h.currentValue > 0) {
+            totalPrev24 += h.currentValue / (1 + c24 / 100);
+            totalCur24 += h.currentValue;
+            has24h = true;
+          }
+        });
         const totalProfit = totalVal - totalCost;
         const totalPnlPct = totalCost > 0 ? (totalProfit / totalCost) * 100 : 0;
         const armedCount = alerts.filter((a) => a.active).length;
@@ -2887,6 +3235,24 @@
         const pnlPill = document.getElementById('hero-pnl-pill');
         pnlPill.textContent = `${fmtRxPct(totalPnlPct)} · ${fmtSignedUsd(totalProfit)}`;
         pnlPill.className = `num text-xs font-semibold px-2.5 py-0.5 rounded-full ${totalProfit >= 0 ? 'badge-up' : 'badge-down'}`;
+
+        const pill24 = document.getElementById('hero-24h-pill');
+        if (pill24) {
+          if (has24h && !simulatorMode && totalPrev24 > 0) {
+            const delta24 = totalCur24 - totalPrev24;
+            const pct24 = (delta24 / totalPrev24) * 100;
+            pill24.textContent = `24h ${fmtRxPct(pct24)} · ${fmtSignedUsd(delta24)}`;
+            pill24.className = `num mask-val text-xs font-semibold px-2.5 py-0.5 rounded-full ${delta24 >= 0 ? 'badge-up' : 'badge-down'}`;
+            pill24.classList.remove('hidden');
+          } else {
+            pill24.classList.add('hidden');
+          }
+        }
+
+        const ccyLbl = document.getElementById('ccy-label');
+        if (ccyLbl) ccyLbl.textContent = (CCY_META[displayCurrency] || CCY_META.USD).label;
+        syncBackupDirtyUi();
+
         document.getElementById('hero-cost-sub').textContent = `Cost ${fmtUsd(totalCost)}`;
         document.getElementById('pill-filter-all').textContent = `All (${holdings.length})`;
         document.getElementById('sim-active-bar').classList.toggle('hidden', !simulatorMode);
@@ -2970,7 +3336,9 @@
           const cAlerts = alertsByCoin[h.id] || [];
           const hasHit = cAlerts.some((a) => a.isTriggered);
           const armed3x = cAlerts.some((a) => a.kind === '3x' && a.active);
+          const armed5x = cAlerts.some((a) => a.kind === '5x' && a.active);
           const armed10x = cAlerts.some((a) => a.kind === '10x' && a.active);
+          const armed20x = cAlerts.some((a) => a.kind === '20x' && a.active);
           const customCount = cAlerts.filter((a) => a.kind === 'custom' && a.active).length;
           const pctColor = h.pnlPct >= 0 ? 'var(--success)' : 'var(--error)';
           const isSel = h.id === selectedCoinId;
@@ -2993,10 +3361,12 @@
                     <span>Avg ${fmtPrice(h.costPrice)}</span>
                     <span>·</span>
                     <span class="mask-val" style="color:${pctColor};">${fmtSignedUsd(h.profit)}</span>
-                    ${(armed3x || armed10x || customCount > 0) ? `
-                      <span class="inline-flex items-center gap-1">
+                    ${(armed3x || armed5x || armed10x || armed20x || customCount > 0) ? `
+                      <span class="inline-flex items-center gap-1 flex-wrap">
                         ${armed3x ? `<span class="px-1.5 rounded-full badge-pri text-[11px]">3x</span>` : ''}
+                        ${armed5x ? `<span class="px-1.5 rounded-full badge-up text-[11px]">5x</span>` : ''}
                         ${armed10x ? `<span class="px-1.5 rounded-full badge-warn text-[11px]">10x</span>` : ''}
+                        ${armed20x ? `<span class="px-1.5 rounded-full badge-pri text-[11px]">20x</span>` : ''}
                         ${customCount > 0 ? `<span class="px-1.5 rounded-full badge-muted text-[11px]">+${customCount}</span>` : ''}
                       </span>
                     ` : ''}
@@ -3287,13 +3657,15 @@
 
         const coinAlerts = evaluatedAlerts.filter((a) => !a.isMarketWatch && a.coinId === coinId);
         const a3 = coinAlerts.find((a) => a.kind === '3x');
+        const a5 = coinAlerts.find((a) => a.kind === '5x');
         const a10 = coinAlerts.find((a) => a.kind === '10x');
+        const a20 = coinAlerts.find((a) => a.kind === '20x');
         const customAlerts = coinAlerts.filter((a) => a.kind === 'custom');
 
         const breakevenText = h.currentPrice >= h.costPrice
           ? `In profit (+${h.pnlPct.toFixed(1)}%)`
           : `+${(((h.costPrice - h.currentPrice) / Math.max(h.currentPrice, 1e-12)) * 100).toFixed(1)}% to ${fmtPrice(h.costPrice)}`;
-        const multBarPct = Math.min(100, Math.max(3, (h.multiple / 10) * 100));
+        const multBarPct = Math.min(100, Math.max(3, (h.multiple / 20) * 100));
 
         let editorHtml = '';
         if (detailEditMode === 'amount') {
@@ -3318,9 +3690,11 @@
                 </div>
               </div>
               <div class="flex items-center justify-between gap-2 flex-wrap pt-0.5">
-                <div class="flex items-center gap-1.5">
-                  <button type="button" class="rx-btn-soft rounded-full px-2.5 py-1 text-xs" data-sim-coin="${escapeHtml(h.id)}:3">Test 3x</button>
-                  <button type="button" class="rx-btn-soft rounded-full px-2.5 py-1 text-xs" data-sim-coin="${escapeHtml(h.id)}:10">Test 10x</button>
+                <div class="flex items-center gap-1 flex-wrap">
+                  <button type="button" class="rx-btn-soft rounded-full px-2 py-1 text-[11px]" data-sim-coin="${escapeHtml(h.id)}:3">3x</button>
+                  <button type="button" class="rx-btn-soft rounded-full px-2 py-1 text-[11px]" data-sim-coin="${escapeHtml(h.id)}:5">5x</button>
+                  <button type="button" class="rx-btn-soft rounded-full px-2 py-1 text-[11px]" data-sim-coin="${escapeHtml(h.id)}:10">10x</button>
+                  <button type="button" class="rx-btn-soft rounded-full px-2 py-1 text-[11px]" data-sim-coin="${escapeHtml(h.id)}:20">20x</button>
                   ${h.isCustom ? `<button type="button" class="text-xs text-[var(--error)] hover:underline px-1.5" data-remove-coin="${escapeHtml(h.id)}">Remove</button>` : ''}
                 </div>
                 <button type="submit" class="rx-btn-primary rounded-full px-3.5 py-1.5 text-xs">Save Amount</button>
@@ -3415,10 +3789,12 @@
               </div>
             </div>
             <div class="space-y-1.5">
-              <div class="flex justify-between text-xs num text-[var(--muted-foreground)]">
+              <div class="flex justify-between text-[11px] num text-[var(--muted-foreground)] gap-1 flex-wrap">
                 <span>Now: <strong class="text-[var(--foreground)]">${h.multiple.toFixed(2)}x</strong></span>
                 <span>3x: ${fmtPrice(h.price3x)}</span>
+                <span>5x: ${fmtPrice(h.price5x)}</span>
                 <span>10x: ${fmtPrice(h.price10x)}</span>
+                <span>20x: ${fmtPrice(h.price20x)}</span>
               </div>
               <div class="relative w-full h-2 rounded-full rx-progress-track overflow-hidden">
                 <div class="h-full rounded-full transition-all duration-300" style="width:${multBarPct.toFixed(1)}%; background-color:${h.multiple >= 3 ? 'var(--success)' : 'var(--primary)'};"></div>
@@ -3455,16 +3831,16 @@
               <button type="button" class="rx-btn-accent rounded-full px-3 py-1 text-xs" data-quick-alert="${escapeHtml(h.id)}">+ Custom Alert</button>
             </div>
             <div class="space-y-2">
-              ${[a3, a10].filter(Boolean).map((a) => `
+              ${[a3, a5, a10, a20].filter(Boolean).map((a) => `
                 <div class="flex items-center justify-between gap-3 py-1.5">
                   <div class="min-w-0">
                     <div class="flex items-center gap-1.5">
-                      <span class="text-sm font-semibold">${a.kind === '3x' ? '3x Cost Reminder' : '10x Cost Reminder'}</span>
+                      <span class="text-sm font-semibold">${escapeHtml(a.kind)} Cost Reminder</span>
                       ${a.isTriggered ? '<span class="text-[11px] px-1.5 py-0.5 rounded-full badge-up font-semibold">Hit ✓</span>' : ''}
                     </div>
                     <div class="text-xs text-[var(--muted-foreground)] num">Target ${fmtPrice(a.targetPrice)} · Profit <span style="color:var(--success);">${fmtSignedUsd(a.targetProfit)}</span></div>
                   </div>
-                  <button type="button" class="rx-switch" data-toggle-alert-id="${escapeHtml(a.id)}" data-on="${a.active ? 'true' : 'false'}" aria-label="Toggle ${a.kind} alert"></button>
+                  <button type="button" class="rx-switch" data-toggle-alert-id="${escapeHtml(a.id)}" data-on="${a.active ? 'true' : 'false'}" aria-label="Toggle ${escapeHtml(a.kind)} alert"></button>
                 </div>
               `).join('')}
               ${customAlerts.map((a) => `
@@ -4066,23 +4442,31 @@
           if (alertFilter === 'triggered') return a.isTriggered;
           if (alertFilter === 'btceth') return a.isMarketWatch;
           if (alertFilter === '3x') return a.kind === '3x';
+          if (alertFilter === '5x') return a.kind === '5x';
           if (alertFilter === '10x') return a.kind === '10x';
+          if (alertFilter === '20x') return a.kind === '20x';
           if (alertFilter === 'custom') return a.kind === 'custom';
           return true;
         });
 
+        const KIND_ORDER = { '3x': 1, '5x': 2, '10x': 3, '20x': 4 };
         list.sort((a, b) => {
           if (a.isTriggered !== b.isTriggered) return a.isTriggered ? -1 : 1;
           if ((a.isMarketWatch || a.kind === 'custom') !== (b.isMarketWatch || b.kind === 'custom')) return (a.isMarketWatch || a.kind === 'custom') ? -1 : 1;
           if (a.active !== b.active) return a.active ? -1 : 1;
-          return b.progress - a.progress;
+          if (Math.abs(b.progress - a.progress) > 0.05) return b.progress - a.progress;
+          return (KIND_ORDER[a.kind] || 9) - (KIND_ORDER[b.kind] || 9);
         });
 
         document.getElementById('alerts-empty').classList.toggle('hidden', list.length > 0);
         document.getElementById('alerts-grid').innerHTML = list.map((a) => {
-          const barColor = a.isTriggered ? 'var(--success)' : (a.kind === '10x' ? 'var(--warning)' : 'var(--primary)');
+          const barColor = a.isTriggered
+            ? 'var(--success)'
+            : (a.kind === '5x' ? 'var(--success)' : (a.kind === '10x' ? 'var(--warning)' : (a.kind === '20x' ? 'var(--chart-4)' : 'var(--primary)')));
           const kindLabel = a.isMarketWatch ? 'BTC/ETH' : (a.kind === 'custom' ? 'Custom' : a.kind);
-          const kindCls = a.isMarketWatch ? 'badge-up' : (a.kind === '3x' ? 'badge-pri' : a.kind === '10x' ? 'badge-warn' : 'badge-muted');
+          const kindCls = a.isMarketWatch
+            ? 'badge-up'
+            : (a.kind === '3x' ? 'badge-pri' : (a.kind === '5x' ? 'badge-up' : (a.kind === '10x' ? 'badge-warn' : (a.kind === '20x' ? 'badge-pri' : 'badge-muted'))));
 
           return `
             <div class="rx-sheet p-4 space-y-3 ${!a.active ? 'opacity-70' : ''}">
@@ -4135,9 +4519,124 @@
         document.getElementById('growth-cur-val').textContent = fmtUsd(totalVal);
         document.getElementById('growth-cost-sub').textContent = `Cost ${fmtUsd(totalCost)} · ${fmtRxPct(pct)}`;
         document.getElementById('growth-3x-val').textContent = fmtUsd(totalCost * 3);
-        document.getElementById('growth-3x-profit').textContent = `+${fmtUsd(totalCost * 2)} profit (+200%)`;
+        document.getElementById('growth-3x-profit').textContent = `+${fmtUsd(totalCost * 2)} (+200%)`;
+        const g5v = document.getElementById('growth-5x-val');
+        const g5p = document.getElementById('growth-5x-profit');
+        if (g5v) g5v.textContent = fmtUsd(totalCost * 5);
+        if (g5p) g5p.textContent = `+${fmtUsd(totalCost * 4)} (+400%)`;
         document.getElementById('growth-10x-val').textContent = fmtUsd(totalCost * 10);
-        document.getElementById('growth-10x-profit').textContent = `+${fmtUsd(totalCost * 9)} profit (+900%)`;
+        document.getElementById('growth-10x-profit').textContent = `+${fmtUsd(totalCost * 9)} (+900%)`;
+        const g20v = document.getElementById('growth-20x-val');
+        const g20p = document.getElementById('growth-20x-profit');
+        if (g20v) g20v.textContent = fmtUsd(totalCost * 20);
+        if (g20p) g20p.textContent = `+${fmtUsd(totalCost * 19)} (+1900%)`;
+
+        // UPGRADE 4A: Sector Allocation Breakdown
+        const allocBar = document.getElementById('alloc-bar');
+        const allocLegend = document.getElementById('alloc-legend');
+        const allocCount = document.getElementById('alloc-coin-count');
+        const allocNote = document.getElementById('alloc-concentration-note');
+        if (allocBar && allocLegend) {
+          if (allocCount) allocCount.textContent = `${sortedHoldings.length} Coin${sortedHoldings.length === 1 ? '' : 's'}`;
+          if (sortedHoldings.length === 0 || totalVal <= 0) {
+            allocBar.innerHTML = '';
+            allocLegend.innerHTML = `<div class="col-span-full text-xs text-[var(--muted-foreground)]">Add coins to see your sector breakdown and concentration.</div>`;
+            if (allocNote) allocNote.textContent = 'Live breakdown across your holdings';
+          } else {
+            const sectorTotals = {};
+            sortedHoldings.forEach((h) => {
+              const sec = classifySector(getCoinIntel(h.id).category, h.symbol);
+              sectorTotals[sec] = (sectorTotals[sec] || 0) + h.currentValue;
+            });
+            const sectors = Object.entries(sectorTotals)
+              .map(([name, val]) => ({ name, val, pct: (val / totalVal) * 100 }))
+              .sort((a, b) => b.val - a.val);
+            const palette = ['var(--chart-1)', 'var(--chart-2)', 'var(--chart-3)', 'var(--chart-4)', 'var(--chart-5)', 'var(--chart-6)'];
+            allocBar.innerHTML = sectors.map((s, idx) =>
+              `<div title="${escapeHtml(s.name)}: ${s.pct.toFixed(1)}%" style="width:${Math.max(1.5, s.pct).toFixed(2)}%; background-color:${palette[idx % palette.length]};"></div>`
+            ).join('');
+            allocLegend.innerHTML = sectors.map((s, idx) => `
+              <div class="rx-subcard px-2.5 py-2 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5 min-w-0">
+                  <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color:${palette[idx % palette.length]};"></span>
+                  <span class="font-medium truncate">${escapeHtml(s.name)}</span>
+                </div>
+                <div class="text-right num shrink-0">
+                  <div class="font-bold">${s.pct.toFixed(1)}%</div>
+                  <div class="text-[10px] text-[var(--muted-foreground)] mask-val">${fmtUsd(s.val, true)}</div>
+                </div>
+              </div>
+            `).join('');
+            const top3Val = [...sortedHoldings].sort((a, b) => b.currentValue - a.currentValue).slice(0, 3).reduce((acc, x) => acc + x.currentValue, 0);
+            const top3Pct = (top3Val / totalVal) * 100;
+            if (allocNote) allocNote.textContent = `Top 3 coins represent ${top3Pct.toFixed(1)}% of portfolio value`;
+          }
+        }
+
+        // UPGRADE 4B: Interactive Take-Profit Exit Ladder (3x, 5x, 10x, 20x)
+        const ladderRowsEl = document.getElementById('ladder-rows');
+        const ladderCashEl = document.getElementById('ladder-total-cash');
+        const ladderStatusEl = document.getElementById('ladder-pct-status');
+        const ladderProfitEl = document.getElementById('ladder-total-profit');
+        if (ladderRowsEl) {
+          const tiers = [
+            { kind: '3x',  mult: 3,  badge: 'badge-pri' },
+            { kind: '5x',  mult: 5,  badge: 'badge-up' },
+            { kind: '10x', mult: 10, badge: 'badge-warn' },
+            { kind: '20x', mult: 20, badge: 'badge-pri' }
+          ];
+          tiers.forEach((t) => {
+            const inp = document.getElementById(`ladder-pct-${t.kind}`);
+            if (inp && document.activeElement !== inp) inp.value = String(ladderPcts[t.kind] ?? 0);
+          });
+          document.querySelectorAll('[data-ladder-preset]').forEach((b) => {
+            const p = LADDER_PRESETS[b.dataset.ladderPreset];
+            const match = p && p['3x'] === ladderPcts['3x'] && p['5x'] === ladderPcts['5x'] && p['10x'] === ladderPcts['10x'] && p['20x'] === ladderPcts['20x'];
+            b.setAttribute('data-active', match ? 'true' : 'false');
+          });
+          const sumPct = tiers.reduce((acc, t) => acc + Math.max(0, Number(ladderPcts[t.kind] || 0)), 0);
+          let totalCashOut = 0;
+          let totalCostSold = 0;
+          ladderRowsEl.innerHTML = tiers.map((t) => {
+            const p = Math.max(0, Math.min(100, Number(ladderPcts[t.kind] || 0)));
+            const costSlice = totalCost * (p / 100);
+            const cash = costSlice * t.mult;
+            const prof = cash - costSlice;
+            totalCashOut += cash;
+            totalCostSold += costSlice;
+            return `
+              <div class="py-2 flex items-center justify-between gap-2 num">
+                <div class="flex items-center gap-2">
+                  <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${t.badge}">${t.kind}</span>
+                  <span class="text-[var(--muted-foreground)]">Sell <strong class="text-[var(--foreground)]">${p}%</strong> of bag</span>
+                </div>
+                <div class="text-right">
+                  <div class="font-bold mask-val">${fmtUsd(cash)}</div>
+                  <div class="text-[11px] mask-val" style="color:var(--success);">${fmtSignedUsd(prof)} profit</div>
+                </div>
+              </div>
+            `;
+          }).join('');
+          const remPct = Math.max(0, 100 - sumPct);
+          if (ladderCashEl) ladderCashEl.textContent = fmtUsd(totalCashOut);
+          if (ladderStatusEl) {
+            if (sumPct > 100) {
+              ladderStatusEl.textContent = `⚠ ${sumPct}% total (exceeds 100%)`;
+              ladderStatusEl.style.color = 'var(--error)';
+            } else if (sumPct === 100) {
+              ladderStatusEl.textContent = '100% full exit planned';
+              ladderStatusEl.style.color = 'var(--success)';
+            } else {
+              ladderStatusEl.textContent = `${sumPct}% sold · ${remPct}% moonbag kept`;
+              ladderStatusEl.style.color = 'var(--primary)';
+            }
+          }
+          if (ladderProfitEl) {
+            const netProfit = totalCashOut - totalCostSold;
+            const roiMultiple = totalCost > 0 ? (totalCashOut / totalCost) : 0;
+            ladderProfitEl.textContent = `Net ${fmtSignedUsd(netProfit)} · ${roiMultiple.toFixed(2)}x total cost recovered`;
+          }
+        }
 
         document.getElementById('growth-matrix-body').innerHTML = sortedHoldings.map((h) => `
           <tr class="rx-row cursor-pointer" data-open-modal-coin="${escapeHtml(h.id)}">
@@ -4146,8 +4645,10 @@
             </td>
             <td class="py-3 px-3 text-right num font-semibold" style="color:${h.pnlPct >= 0 ? 'var(--success)' : 'var(--error)'};">${fmtRxPct(h.pnlPct)}</td>
             <td class="py-3 px-3 text-right num">${fmtPrice(h.costPrice)}</td>
-            <td class="py-3 px-3 text-right num"><div class="font-semibold">${fmtPrice(h.price3x)}</div><div class="text-xs" style="color:var(--success);">+${fmtUsd(h.profit3x)}</div></td>
-            <td class="py-3 pl-3 pr-5 text-right num"><div class="font-semibold">${fmtPrice(h.price10x)}</div><div class="text-xs" style="color:var(--success);">+${fmtUsd(h.profit10x)}</div></td>
+            <td class="py-3 px-3 text-right num"><div class="font-semibold">${fmtPrice(h.price3x)}</div><div class="text-xs mask-val" style="color:var(--success);">+${fmtUsd(h.profit3x, true)}</div></td>
+            <td class="py-3 px-3 text-right num"><div class="font-semibold">${fmtPrice(h.price5x)}</div><div class="text-xs mask-val" style="color:var(--success);">+${fmtUsd(h.profit5x, true)}</div></td>
+            <td class="py-3 px-3 text-right num"><div class="font-semibold">${fmtPrice(h.price10x)}</div><div class="text-xs mask-val" style="color:var(--success);">+${fmtUsd(h.profit10x, true)}</div></td>
+            <td class="py-3 pl-3 pr-5 text-right num"><div class="font-semibold">${fmtPrice(h.price20x)}</div><div class="text-xs mask-val" style="color:var(--success);">+${fmtUsd(h.profit20x, true)}</div></td>
           </tr>
         `).join('');
 
@@ -4286,7 +4787,9 @@
         document.getElementById('add-cg-id').value = '';
         document.getElementById('add-search-results').classList.add('hidden');
         document.getElementById('add-arm-3x').checked = true;
+        document.getElementById('add-arm-5x').checked = true;
         document.getElementById('add-arm-10x').checked = true;
+        document.getElementById('add-arm-20x').checked = true;
         syncAddCoinCostLabel(); updateAddCoinPreview();
         document.getElementById('modal-add-coin').classList.remove('hidden');
       }
@@ -4312,7 +4815,7 @@
         const valEl = document.getElementById('add-prev-val');
         valEl.textContent = `${fmtUsd(val)} (${fmtPct(pct)})`;
         valEl.style.color = profit >= 0 ? 'var(--success)' : 'var(--error)';
-        document.getElementById('add-prev-targets').textContent = `${fmtPrice(avgCost * 3)} / ${fmtPrice(avgCost * 10)}`;
+        document.getElementById('add-prev-targets').textContent = `${fmtPrice(avgCost * 3)} · ${fmtPrice(avgCost * 5)} · ${fmtPrice(avgCost * 10)} · ${fmtPrice(avgCost * 20)}`;
       }
 
       let cgSearchTimer = null;
@@ -4449,20 +4952,21 @@
       }
 
       function exportCsv() {
-        const rows = [['Rank (% Profit)', 'Name', 'Symbol', 'Category', 'Chain', 'Official Website', 'Quantity', 'Avg Cost Price ($)', 'Cost Basis ($)', 'Live Price ($)', 'Current Value ($)', 'Profit ($)', 'Return (%)', '3x Price ($)', '10x Price ($)']];
+        const rows = [['Rank (% Profit)', 'Name', 'Symbol', 'Category', 'Chain', 'Official Website', 'Quantity', 'Avg Cost Price ($)', 'Cost Basis ($)', 'Live Price ($)', 'Current Value ($)', 'Profit ($)', 'Return (%)', '3x Price ($)', '5x Price ($)', '10x Price ($)', '20x Price ($)']];
         getSortedComputedHoldings().forEach((h, i) => {
           const intel = getCoinIntel(h.id);
           rows.push([
             i + 1, `"${h.name}"`, h.symbol, `"${intel.category}"`, `"${intel.chain}"`, intel.website, h.qty,
             h.costPrice.toPrecision(8), h.costBasis.toFixed(2), h.currentPrice.toPrecision(8),
             h.currentValue.toFixed(2), h.profit.toFixed(2), h.pnlPct.toFixed(2),
-            h.price3x.toPrecision(8), h.price10x.toPrecision(8)
+            h.price3x.toPrecision(8), h.price5x.toPrecision(8), h.price10x.toPrecision(8), h.price20x.toPrecision(8)
           ]);
         });
         const blob = new Blob([rows.map((r) => r.join(',')).join('\n')], { type: 'text/csv;charset=utf-8;' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a'); a.href = url; a.download = 'crypto-xxx-portfolio.csv'; a.click();
         URL.revokeObjectURL(url);
+        clearBackupDirty();
         showToast('CSV Exported', `Downloaded ${state.holdings.length} live holdings.`, 'up');
       }
 
@@ -4550,6 +5054,7 @@
       }
       function openVaultModal() {
         updatePinUi();
+        syncBackupDirtyUi();
         document.getElementById('input-new-pin').value = '';
         document.getElementById('modal-vault').classList.remove('hidden');
       }
@@ -4564,6 +5069,7 @@
         a.download = `crypto-xxx-backup-${new Date().toISOString().slice(0, 10)}.json`;
         a.click();
         URL.revokeObjectURL(url);
+        clearBackupDirty();
         showToast('Backup Saved', `Exported ${state.holdings.length} coins & ${state.alerts.length} alerts.`, 'up');
       }
 
@@ -4619,10 +5125,18 @@
 
         const builtAlerts = Array.isArray(parsed.alerts) && parsed.alerts.length > 0
           ? parsed.alerts
-          : holdings.flatMap((h) => [
-              { id: `sys-${h.id}-3x`, coinId: h.id, kind: '3x', mode: 'multiplier', direction: 'above', value: 3, note: `Remind me when ${h.symbol} hits 3x cost price`, active: true, acknowledged: false, createdAt: Date.now() },
-              { id: `sys-${h.id}-10x`, coinId: h.id, kind: '10x', mode: 'multiplier', direction: 'above', value: 10, note: `Remind me when ${h.symbol} hits 10x cost price`, active: true, acknowledged: false, createdAt: Date.now() }
-            ]);
+          : holdings.flatMap((h) => MILESTONE_TIERS.map((t) => ({
+              id: `sys-${h.id}-${t.kind}`,
+              coinId: h.id,
+              kind: t.kind,
+              mode: 'multiplier',
+              direction: 'above',
+              value: t.mult,
+              note: t.note.replace('{SYM}', h.symbol),
+              active: true,
+              acknowledged: false,
+              createdAt: Date.now()
+            })));
 
         return {
           ok: true,
@@ -4643,8 +5157,10 @@
           return res;
         }
         state = res.state;
+        ensureMilestoneAlerts(false);
         selectedCoinId = getSortedComputedHoldings()[0]?.id || 'MKT:BTC';
         saveState();
+        clearBackupDirty();
         applyTheme();
         closeVaultModal();
         closePasteModal();
@@ -4742,7 +5258,7 @@
         if (!confirm('Remove all holdings and alerts from this phone? (Make sure you have a JSON backup first.)')) return;
         state = defaultState();
         selectedCoinId = 'MKT:BTC';
-        saveState(); closeVaultModal(); renderAll(false);
+        saveState(); clearBackupDirty(); closeVaultModal(); renderAll(false);
         showToast('Device Cleared', 'All holdings removed from this device.', 'pri');
       });
 
@@ -4782,6 +5298,22 @@
           document.getElementById('input-unlock-pin').value = '';
         }
       });
+
+      const ccyToggleBtn = document.getElementById('btn-currency-toggle');
+      if (ccyToggleBtn) {
+        ccyToggleBtn.addEventListener('click', () => {
+          const idx = CCY_ORDER.indexOf(displayCurrency);
+          displayCurrency = CCY_ORDER[(idx + 1) % CCY_ORDER.length];
+          try { localStorage.setItem(CCY_KEY, displayCurrency); } catch (_) {}
+          refreshFxRates(false);
+          renderAll(false);
+          if (activeNav === 'growth') {
+            const s = getSortedComputedHoldings();
+            drawGrowthChart([...s].sort((a, b) => b.costBasis - a.costBasis).slice(0, 10));
+          }
+          showToast('Display Currency', `Showing values in ${(CCY_META[displayCurrency] || CCY_META.USD).label} (saved cost data stays USD).`, 'pri');
+        });
+      }
 
       document.getElementById('btn-privacy-toggle').addEventListener('click', () => {
         privacyMasked = !privacyMasked;
@@ -4827,8 +5359,12 @@
         const curPrice = parseFloat(document.getElementById('add-cur-price').value);
         const category = document.getElementById('add-category').value.trim();
         const website = document.getElementById('add-website').value.trim();
-        const arm3x = document.getElementById('add-arm-3x').checked;
-        const arm10x = document.getElementById('add-arm-10x').checked;
+        const armMap = {
+          '3x':  document.getElementById('add-arm-3x').checked,
+          '5x':  document.getElementById('add-arm-5x').checked,
+          '10x': document.getElementById('add-arm-10x').checked,
+          '20x': document.getElementById('add-arm-20x').checked
+        };
         if (!name || !symbol || !isFinite(qty) || qty <= 0 || !isFinite(rawCost) || rawCost < 0 || !isFinite(curPrice) || curPrice < 0) return;
 
         const avgCost = addCoinCostMode === 'avg' ? rawCost : (rawCost / qty);
@@ -4839,7 +5375,7 @@
           existing.costPrice = existing.qty > 0 ? (oldTotal + qty * avgCost) / existing.qty : avgCost;
           existing.currentPrice = curPrice;
           selectedCoinId = existing.id;
-          saveState(); closeAddCoinModal(); renderAll(true);
+          saveState(); markBackupDirty(); closeAddCoinModal(); renderAll(true);
           showToast('Merged Position', `Added ${fmtQty(qty)} ${symbol} · Weighted avg: ${fmtPrice(existing.costPrice)}.`, 'up');
           return;
         }
@@ -4852,13 +5388,23 @@
           const base = COIN_INTEL[id] || getCoinIntel(id);
           state.customIntel[id] = { ...base, category: category || base.category, website: website || base.website, domain: website ? domain : base.domain };
         }
-        state.alerts.push(
-          { id: `sys-${id}-3x`, coinId: id, kind: '3x', mode: 'multiplier', direction: 'above', value: 3, note: `Remind me when ${symbol} hits 3x cost price`, active: arm3x, acknowledged: false, createdAt: Date.now() },
-          { id: `sys-${id}-10x`, coinId: id, kind: '10x', mode: 'multiplier', direction: 'above', value: 10, note: `Remind me when ${symbol} hits 10x cost price`, active: arm10x, acknowledged: false, createdAt: Date.now() }
-        );
+        MILESTONE_TIERS.forEach((t) => {
+          state.alerts.push({
+            id: `sys-${id}-${t.kind}`,
+            coinId: id,
+            kind: t.kind,
+            mode: 'multiplier',
+            direction: 'above',
+            value: t.mult,
+            note: t.note.replace('{SYM}', symbol),
+            active: armMap[t.kind] !== false,
+            acknowledged: false,
+            createdAt: Date.now()
+          });
+        });
         selectedCoinId = id;
-        saveState(); closeAddCoinModal(); renderAll(true); syncLivePrices(true);
-        showToast('Coin Added', `${name} (${symbol}) added with 60s live tracking.`, 'up');
+        saveState(); markBackupDirty(); closeAddCoinModal(); renderAll(true); syncLivePrices(true);
+        showToast('Coin Added', `${name} (${symbol}) added with 3x/5x/10x/20x alerts.`, 'up');
       });
 
       document.getElementById('btn-sound-toggle').addEventListener('click', () => {
@@ -4930,14 +5476,15 @@
         renderAll(false);
       }));
       document.getElementById('filter-alert-coin').addEventListener('change', (e) => { alertCoinFilter = e.target.value; renderAll(false); });
-      document.getElementById('btn-arm-3x').addEventListener('click', () => {
-        state.alerts.forEach((a) => { if (a.kind === '3x') { a.active = true; a.acknowledged = false; } });
-        saveState(); renderAll(true); showToast('3x Alerts Armed', 'All portfolio coins have active 3x reminders.', 'up');
-      });
-      document.getElementById('btn-arm-10x').addEventListener('click', () => {
-        state.alerts.forEach((a) => { if (a.kind === '10x') { a.active = true; a.acknowledged = false; } });
-        saveState(); renderAll(true); showToast('10x Alerts Armed', 'All portfolio coins have active 10x reminders.', 'up');
-      });
+      const armTier = (kind) => {
+        ensureMilestoneAlerts(false);
+        state.alerts.forEach((a) => { if (a.kind === kind) { a.active = true; a.acknowledged = false; } });
+        saveState(); renderAll(true); showToast(`${kind} Alerts Armed`, `All portfolio coins have active ${kind} reminders.`, 'up');
+      };
+      document.getElementById('btn-arm-3x').addEventListener('click', () => armTier('3x'));
+      document.getElementById('btn-arm-5x')?.addEventListener('click', () => armTier('5x'));
+      document.getElementById('btn-arm-10x').addEventListener('click', () => armTier('10x'));
+      document.getElementById('btn-arm-20x')?.addEventListener('click', () => armTier('20x'));
       document.getElementById('btn-enable-notif').addEventListener('click', async () => {
         if (!('Notification' in window)) { showToast('In-App Alerts Active', 'Banners and audio chimes are active.', 'pri'); return; }
         try {
@@ -4958,7 +5505,30 @@
       document.getElementById('sim-global-slider').addEventListener('input', (e) => applyGlobalMultiplier(parseFloat(e.target.value)));
       document.getElementById('sim-preset-1x').addEventListener('click', () => applyGlobalMultiplier(1));
       document.getElementById('sim-preset-3x').addEventListener('click', () => applyGlobalMultiplier(3));
+      document.getElementById('sim-preset-5x')?.addEventListener('click', () => applyGlobalMultiplier(5));
       document.getElementById('sim-preset-10x').addEventListener('click', () => applyGlobalMultiplier(10));
+      document.getElementById('sim-preset-20x')?.addEventListener('click', () => applyGlobalMultiplier(20));
+
+      // Take-Profit Exit Ladder listeners (3x, 5x, 10x, 20x)
+      document.querySelectorAll('[data-ladder-preset]').forEach((btn) => btn.addEventListener('click', () => {
+        const preset = LADDER_PRESETS[btn.dataset.ladderPreset];
+        if (!preset) return;
+        ladderPcts = { ...preset };
+        saveLadderPcts();
+        const s = getSortedComputedHoldings();
+        renderGrowthView(s, getPctRankMap(s));
+      }));
+      ['3x', '5x', '10x', '20x'].forEach((k) => {
+        const inp = document.getElementById(`ladder-pct-${k}`);
+        if (!inp) return;
+        inp.addEventListener('input', () => {
+          const v = Math.max(0, Math.min(100, parseFloat(inp.value) || 0));
+          ladderPcts[k] = v;
+          saveLadderPcts();
+          const s = getSortedComputedHoldings();
+          renderGrowthView(s, getPctRankMap(s));
+        });
+      });
 
       // Custom Alert Modal
       document.getElementById('btn-close-alert-modal').addEventListener('click', closeAlertModal);
@@ -4991,7 +5561,7 @@
           mode: isMkt ? 'price' : alertModalMode, direction, value, note,
           active: true, acknowledged: false, createdAt: Date.now()
         });
-        saveState(); closeAlertModal(); renderAll(true);
+        saveState(); markBackupDirty(); closeAlertModal(); renderAll(true);
         showToast('Alert Created', `Live reminder set for ${coinId}.`, 'up');
       });
 
@@ -5008,7 +5578,7 @@
           cur.qty = qty;
           cur.costPrice = newCost;
           avgCostUnlocked = false;
-          saveState(); renderAll(true);
+          saveState(); markBackupDirty(); renderAll(true);
           showToast('Amount Saved', `${cur.symbol} set to ${fmtQty(qty)} · Avg cost maintained at ${fmtPrice(cur.costPrice)}.`, 'up');
           return;
         }
@@ -5025,7 +5595,7 @@
           const newQty = cur.qty + buyQty;
           if (!keepAvg && newQty > 0) cur.costPrice = (oldTotal + buyQty * buyPrice) / newQty;
           cur.qty = newQty;
-          saveState(); renderAll(true);
+          saveState(); markBackupDirty(); renderAll(true);
           showToast('Buy Recorded', `Added ${fmtQty(buyQty)} ${cur.symbol} · Avg cost: ${fmtPrice(cur.costPrice)}.`, 'up');
           return;
         }
@@ -5037,7 +5607,7 @@
           const sellQty = parseFloat(sellForm.elements.sellQty.value);
           if (!isFinite(sellQty) || sellQty <= 0) return;
           cur.qty = Math.max(0, cur.qty - sellQty);
-          saveState(); renderAll(true);
+          saveState(); markBackupDirty(); renderAll(true);
           showToast('Sell Recorded', `Sold ${fmtQty(sellQty)} ${cur.symbol} · Avg cost maintained at ${fmtPrice(cur.costPrice)}.`, 'pri');
         }
       });
@@ -5221,7 +5791,7 @@
         if (delAlertBtn) {
           e.stopPropagation();
           state.alerts = state.alerts.filter((x) => x.id !== delAlertBtn.dataset.deleteAlertId);
-          saveState(); renderAll(false); showToast('Alert Removed', 'Reminder deleted.', 'pri'); return;
+          saveState(); markBackupDirty(); renderAll(false); showToast('Alert Removed', 'Reminder deleted.', 'pri'); return;
         }
         const removeCoinBtn = e.target.closest('[data-remove-coin]');
         if (removeCoinBtn) {
@@ -5229,7 +5799,7 @@
           state.holdings = state.holdings.filter((h) => h.id !== id);
           state.alerts = state.alerts.filter((a) => a.isMarketWatch || a.coinId !== id);
           if (selectedCoinId === id && state.holdings.length > 0) selectedCoinId = state.holdings[0].id;
-          closeMobileDetailModal(); saveState(); renderAll(false);
+          closeMobileDetailModal(); saveState(); markBackupDirty(); renderAll(false);
           showToast('Coin Removed', `${id} removed from portfolio.`, 'pri'); return;
         }
         const simCoinBtn = e.target.closest('[data-sim-coin]');
@@ -5437,8 +6007,11 @@
       }
       applyTheme();
       applyPrivacyMask();
+      ensureMilestoneAlerts(true);
+      syncBackupDirtyUi();
       initCustomDropdowns();
       renderAll(false);
+      refreshFxRates(false);
       syncLivePrices(true);
       refreshBtcEthMiniCharts(true);
       setInterval(() => { syncLivePrices(true); refreshBtcEthMiniCharts(false); }, 60_000);
