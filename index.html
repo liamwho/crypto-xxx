@@ -678,7 +678,10 @@
         <!-- Unified Select My Coin Picker (always accessible for both News & Delist checks) -->
         <div class="flex items-center gap-2 pt-0.5">
           <select id="news-delist-coin" class="rx-input flex-1 min-w-0 rounded-full px-3 py-2 text-xs font-medium" aria-label="Select one of your coins for news or delisting check"></select>
-          <button type="button" id="btn-news-delist-coin" class="rx-btn-primary rounded-full px-3.5 py-2 text-xs font-semibold shrink-0">View Coin</button>
+          <button type="button" id="btn-news-delist-coin" class="hidden rx-btn-primary rounded-full px-3.5 py-2 text-xs font-semibold shrink-0 inline-flex items-center gap-1.5" title="Open live chart &amp; details for this coin">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+            <span>Open Chart</span>
+          </button>
           <button type="button" id="btn-news-coin-clear" class="hidden rx-btn-soft rounded-full w-8 h-8 flex items-center justify-center text-xs font-semibold shrink-0" title="Clear selected coin" aria-label="Clear selected coin">✕</button>
         </div>
       </div>
@@ -2062,7 +2065,7 @@
         if (clearBtn) clearBtn.classList.toggle('hidden', !newsHubSearch.trim());
 
         const coinActionBtn = document.getElementById('btn-news-delist-coin');
-        if (coinActionBtn) coinActionBtn.textContent = newsHubTag === 'delist' ? 'Check Delist' : 'View Coin';
+        if (coinActionBtn) coinActionBtn.classList.toggle('hidden', !newsDelistCoinId);
         const coinClearBtn = document.getElementById('btn-news-coin-clear');
         if (coinClearBtn) coinClearBtn.classList.toggle('hidden', !newsDelistCoinId);
 
@@ -4458,16 +4461,12 @@
         renderNewsHubView(false);
       }));
       document.getElementById('btn-news-delist-coin').addEventListener('click', () => {
-        const sel = document.getElementById('news-delist-coin');
-        const val = sel.value;
+        const val = newsDelistCoinId || document.getElementById('news-delist-coin')?.value;
         if (!val) {
           showToast('Select My Coin', 'Choose any coin from the dropdown first.', 'pri');
           return;
         }
-        newsHubSearch = '';
-        document.getElementById('news-hub-search').value = '';
-        newsDelistCoinId = val;
-        renderNewsHubView(false);
+        openMobileDetailModal(val);
       });
       document.getElementById('news-delist-coin').addEventListener('change', (e) => {
         const val = e.target.value;
