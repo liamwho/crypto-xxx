@@ -58,7 +58,7 @@
     body {
       margin: 0;
       padding: 0;
-      padding-bottom: calc(8.5rem + env(safe-area-inset-bottom));
+      padding-bottom: calc(5.2rem + env(safe-area-inset-bottom));
       background-color: var(--background);
       color: var(--foreground);
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", Roboto, sans-serif;
@@ -68,7 +68,8 @@
       -webkit-tap-highlight-color: transparent;
     }
     @keyframes spin { to { transform: rotate(360deg); } }
-    .rx-dock-safe { bottom: calc(0.9rem + env(safe-area-inset-bottom)); }
+    .rx-dock-safe { bottom: 0; left: 0; right: 0; padding-bottom: env(safe-area-inset-bottom); }
+    .rx-scroll-top-safe { bottom: calc(4.25rem + env(safe-area-inset-bottom)); }
     .rx-pinned-header {
       position: fixed;
       top: 0;
@@ -76,7 +77,7 @@
       right: 0;
       z-index: 55;
       padding-top: env(safe-area-inset-top);
-      background-color: color-mix(in srgb, var(--background) 86%, transparent);
+      background-color: color-mix(in srgb, var(--background) 88%, transparent);
       border-bottom: 1px solid color-mix(in srgb, var(--foreground) 9%, transparent);
       backdrop-filter: blur(20px);
       -webkit-backdrop-filter: blur(20px);
@@ -140,23 +141,24 @@
     .rx-row:hover { background-color: color-mix(in srgb, var(--foreground) 4.5%, transparent); }
     .rx-row[data-selected="true"] { background-color: color-mix(in srgb, var(--primary) 11%, transparent); }
     .rx-bottom-dock {
-      background-color: color-mix(in srgb, var(--card) 86%, transparent);
-      border: 1px solid color-mix(in srgb, var(--foreground) 14%, transparent);
+      background-color: color-mix(in srgb, var(--background) 92%, var(--card));
+      border-top: 1px solid color-mix(in srgb, var(--foreground) 11%, transparent);
       backdrop-filter: blur(22px);
       -webkit-backdrop-filter: blur(22px);
-      box-shadow: 0 16px 40px -12px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 -8px 24px -16px rgba(0, 0, 0, 0.5);
     }
     .rx-dock-item {
       color: var(--muted-foreground);
-      border-radius: 999px;
+      border-radius: 14px;
       transition: background-color 0.15s ease, color 0.15s ease;
     }
     .rx-dock-item:hover { color: var(--foreground); }
     .rx-dock-item[data-active="true"] {
-      background-color: color-mix(in srgb, var(--foreground) 12%, transparent);
+      background-color: color-mix(in srgb, var(--primary) 15%, transparent);
       color: var(--foreground);
       font-weight: 600;
     }
+    .rx-dock-item[data-active="true"] svg { color: var(--primary); }
     .rx-no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
     .rx-no-scrollbar::-webkit-scrollbar { display: none; }
     .rx-pill {
@@ -350,6 +352,20 @@
         <span id="bell-dot" class="hidden absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full text-[11px] font-bold flex items-center justify-center num" style="background-color: var(--warning); color: var(--background);">0</span>
       </button>
     </div>
+
+    <!-- Sticky Mini Total Strip (Shown automatically when scrolled past Home hero) -->
+    <button id="sticky-mini-total" type="button" class="hidden w-full border-t border-[color-mix(in_srgb,var(--foreground)_7%,transparent)] text-left" title="Tap to jump to top">
+      <div class="max-w-6xl mx-auto px-3.5 sm:px-5 py-1.5 flex items-center justify-between gap-2 text-xs num">
+        <div class="flex items-center gap-1.5 min-w-0">
+          <span id="mini-total-val" class="font-bold text-[var(--foreground)] mask-val truncate">$0.00</span>
+          <span id="mini-total-count" class="text-[11px] text-[var(--muted-foreground)] shrink-0"></span>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <span id="mini-total-pnl" class="font-semibold"></span>
+          <span id="mini-total-24h" class="hidden font-semibold"></span>
+        </div>
+      </div>
+    </button>
   </header>
 
   <div id="app" class="rx-app-offset max-w-6xl mx-auto px-3 sm:px-5 space-y-3.5">
@@ -869,47 +885,55 @@
     </section>
   </div>
 
-  <!-- REVOLUT X FLOATING BOTTOM PILL NAVIGATION BAR -->
-  <nav class="fixed rx-dock-safe left-1/2 -translate-x-1/2 z-40 rx-bottom-dock rounded-full p-1.5 flex items-center gap-0.5 sm:gap-1 w-[min(96vw,450px)]" aria-label="Bottom Navigation">
-    <button type="button" class="rx-dock-item flex-1 py-2 px-1 sm:px-2 flex flex-col items-center justify-center gap-0.5 text-[11px] sm:text-xs" data-nav="home" data-active="true">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/>
-      </svg>
-      <span>Home</span>
-    </button>
+  <!-- FLOATING ↑ TOP QUICK-JUMP BUTTON (Shown automatically when scrolled down) -->
+  <button id="btn-scroll-top" type="button" class="hidden fixed right-3.5 rx-scroll-top-safe z-40 rx-glass-btn rounded-full px-3 py-1.5 text-xs font-semibold shadow-lg inline-flex items-center gap-1" aria-label="Scroll back to top" title="Back to top">
+    <span aria-hidden="true">↑</span>
+    <span>Top</span>
+  </button>
 
-    <button type="button" class="rx-dock-item flex-1 py-2 px-1 sm:px-2 flex flex-col items-center justify-center gap-0.5 text-[11px] sm:text-xs" data-nav="news" data-active="false">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/>
-        <path d="M10 6h8"/><path d="M10 10h8"/><path d="M10 14h5"/>
-      </svg>
-      <span>News</span>
-    </button>
+  <!-- FLUSH DOCKED BOTTOM NAVIGATION BAR (Zero peek-through gap, max screen height) -->
+  <nav class="fixed rx-dock-safe z-40 rx-bottom-dock w-full" aria-label="Bottom Navigation">
+    <div class="max-w-lg mx-auto px-1.5 py-1 flex items-center gap-0.5 sm:gap-1">
+      <button type="button" class="rx-dock-item flex-1 py-1.5 px-1 flex flex-col items-center justify-center gap-0.5 text-[11px]" data-nav="home" data-active="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/>
+        </svg>
+        <span>Home</span>
+      </button>
 
-    <button type="button" class="rx-dock-item flex-1 py-2 px-1 sm:px-2 flex flex-col items-center justify-center gap-0.5 text-[11px] sm:text-xs" data-nav="alerts" data-active="false">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
-        <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
-      </svg>
-      <span id="dock-alerts-label">Alerts</span>
-    </button>
+      <button type="button" class="rx-dock-item flex-1 py-1.5 px-1 flex flex-col items-center justify-center gap-0.5 text-[11px]" data-nav="news" data-active="false">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/>
+          <path d="M10 6h8"/><path d="M10 10h8"/><path d="M10 14h5"/>
+        </svg>
+        <span>News</span>
+      </button>
 
-    <button type="button" class="rx-dock-item flex-1 py-2 px-1 sm:px-2 flex flex-col items-center justify-center gap-0.5 text-[11px] sm:text-xs" data-nav="growth" data-active="false">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/>
-        <polyline points="16 7 22 7 22 13"/>
-      </svg>
-      <span>Growth</span>
-    </button>
+      <button type="button" class="rx-dock-item flex-1 py-1.5 px-1 flex flex-col items-center justify-center gap-0.5 text-[11px]" data-nav="alerts" data-active="false">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+          <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+        </svg>
+        <span id="dock-alerts-label">Alerts</span>
+      </button>
 
-    <button type="button" class="rx-dock-item flex-1 py-2 px-1 sm:px-2 flex flex-col items-center justify-center gap-0.5 text-[11px] sm:text-xs" data-nav="intel" data-active="false">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <circle cx="12" cy="12" r="9"/>
-        <line x1="12" y1="16" x2="12" y2="12"/>
-        <line x1="12" y1="8" x2="12.01" y2="8"/>
-      </svg>
-      <span>Intel</span>
-    </button>
+      <button type="button" class="rx-dock-item flex-1 py-1.5 px-1 flex flex-col items-center justify-center gap-0.5 text-[11px]" data-nav="growth" data-active="false">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/>
+          <polyline points="16 7 22 7 22 13"/>
+        </svg>
+        <span>Growth</span>
+      </button>
+
+      <button type="button" class="rx-dock-item flex-1 py-1.5 px-1 flex flex-col items-center justify-center gap-0.5 text-[11px]" data-nav="intel" data-active="false">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9"/>
+          <line x1="12" y1="16" x2="12" y2="12"/>
+          <line x1="12" y1="8" x2="12.01" y2="8"/>
+        </svg>
+        <span>Intel</span>
+      </button>
+    </div>
   </nav>
 
   <!-- MOBILE ASSET DETAIL SHEET (Sits cleanly below the always-visible LW header bar) -->
@@ -1204,8 +1228,8 @@
     </div>
   </div>
 
-  <!-- Toast Container (Bottom-anchored above nav dock, never blocks header or buttons) -->
-  <div id="toast-container" class="fixed left-1/2 -translate-x-1/2 z-[90] flex flex-col items-center gap-1.5 max-w-xs w-[calc(100vw-2rem)] pointer-events-none" style="bottom: calc(5.2rem + env(safe-area-inset-bottom));"></div>
+  <!-- Toast Container (Bottom-anchored above docked bar, never blocks header or buttons) -->
+  <div id="toast-container" class="fixed left-1/2 -translate-x-1/2 z-[90] flex flex-col items-center gap-1.5 max-w-xs w-[calc(100vw-2rem)] pointer-events-none" style="bottom: calc(4.25rem + env(safe-area-inset-bottom));"></div>
 
   <script>
     (function () {
@@ -3322,16 +3346,42 @@
         pnlPill.textContent = `${fmtRxPct(totalPnlPct)} · ${fmtSignedUsd(totalProfit)}`;
         pnlPill.className = `num text-xs font-semibold px-2.5 py-0.5 rounded-full ${totalProfit >= 0 ? 'badge-up' : 'badge-down'}`;
 
+        let delta24 = 0;
+        let pct24 = 0;
+        const show24h = Boolean(has24h && !simulatorMode && totalPrev24 > 0);
         const pill24 = document.getElementById('hero-24h-pill');
+        if (show24h) {
+          delta24 = totalCur24 - totalPrev24;
+          pct24 = (delta24 / totalPrev24) * 100;
+        }
         if (pill24) {
-          if (has24h && !simulatorMode && totalPrev24 > 0) {
-            const delta24 = totalCur24 - totalPrev24;
-            const pct24 = (delta24 / totalPrev24) * 100;
+          if (show24h) {
             pill24.textContent = `24h ${fmtRxPct(pct24)} · ${fmtSignedUsd(delta24)}`;
             pill24.className = `num mask-val text-xs font-semibold px-2.5 py-0.5 rounded-full ${delta24 >= 0 ? 'badge-up' : 'badge-down'}`;
             pill24.classList.remove('hidden');
           } else {
             pill24.classList.add('hidden');
+          }
+        }
+
+        // Sync Sticky Mini Total Strip (visible when scrolled down past Hero)
+        const miniVal = document.getElementById('mini-total-val');
+        const miniCnt = document.getElementById('mini-total-count');
+        const miniPnl = document.getElementById('mini-total-pnl');
+        const mini24 = document.getElementById('mini-total-24h');
+        if (miniVal) miniVal.textContent = fmtUsd(totalVal);
+        if (miniCnt) miniCnt.textContent = holdings.length > 0 ? `· ${holdings.length} coins` : '';
+        if (miniPnl) {
+          miniPnl.textContent = fmtRxPct(totalPnlPct);
+          miniPnl.style.color = totalProfit >= 0 ? 'var(--success)' : 'var(--error)';
+        }
+        if (mini24) {
+          if (show24h) {
+            mini24.textContent = `24h ${fmtRxPct(pct24)}`;
+            mini24.style.color = delta24 >= 0 ? 'var(--success)' : 'var(--error)';
+            mini24.classList.remove('hidden');
+          } else {
+            mini24.classList.add('hidden');
           }
         }
 
@@ -3417,45 +3467,37 @@
           : 'Private device vault · 0 assets loaded';
 
         document.getElementById('rx-holdings-list').innerHTML = filtered.map((h) => {
-          const intel = getCoinIntel(h.id);
           const rank = rankMap[h.id];
           const cAlerts = alertsByCoin[h.id] || [];
           const hasHit = cAlerts.some((a) => a.isTriggered);
-          const armed3x = cAlerts.some((a) => a.kind === '3x' && a.active);
-          const armed5x = cAlerts.some((a) => a.kind === '5x' && a.active);
-          const armed10x = cAlerts.some((a) => a.kind === '10x' && a.active);
-          const armed20x = cAlerts.some((a) => a.kind === '20x' && a.active);
-          const customCount = cAlerts.filter((a) => a.kind === 'custom' && a.active).length;
+          const armedCoinCount = cAlerts.filter((a) => a.active).length;
           const pctColor = h.pnlPct >= 0 ? 'var(--success)' : 'var(--error)';
           const isSel = h.id === selectedCoinId;
+          const c24 = (typeof h.change24h === 'number' && Number.isFinite(h.change24h))
+            ? h.change24h
+            : lastLivePricesMap[String(h.cgId || h.id).toLowerCase()]?.usd_24h_change;
+          const hasC24 = typeof c24 === 'number' && Number.isFinite(c24) && !simulatorMode;
 
           return `
-            <div class="rx-row px-4 py-3.5 flex items-center justify-between gap-3 cursor-pointer" data-select-coin="${escapeHtml(h.id)}" data-selected="${isSel ? 'true' : 'false'}">
-              <div class="flex items-center gap-3 min-w-0">
-                ${renderCoinBadge(h.id, 'w-11 h-11')}
+            <div class="rx-row px-3.5 py-2.5 flex items-center justify-between gap-2.5 cursor-pointer" data-select-coin="${escapeHtml(h.id)}" data-selected="${isSel ? 'true' : 'false'}">
+              <div class="flex items-center gap-2.5 min-w-0">
+                ${renderCoinBadge(h.id, 'w-10 h-10')}
                 <div class="min-w-0">
                   <div class="flex items-center gap-1.5">
                     <span class="font-semibold text-[15px] text-[var(--foreground)] truncate">${escapeHtml(h.name)}</span>
                     <span class="num text-[11px] font-medium px-1.5 rounded-full badge-muted shrink-0">#${rank}</span>
-                    ${hasHit ? `<span class="text-[11px] font-semibold px-1.5 rounded-full badge-warn shrink-0">Hit</span>` : ''}
+                    ${hasHit
+                      ? `<span class="text-[11px] font-semibold px-1.5 rounded-full badge-warn shrink-0">Hit</span>`
+                      : (armedCoinCount > 0 ? `<span class="num text-[11px] font-medium px-1.5 rounded-full badge-pri shrink-0" title="${armedCoinCount} active alerts">🔔${armedCoinCount}</span>` : '')}
                   </div>
-                  <div class="flex items-center gap-1.5 mt-1 flex-wrap">
+                  <div class="flex items-center gap-1.5 mt-0.5 flex-wrap">
                     <span class="num text-xs font-bold px-2 py-0.5 rounded-lg ${h.currentPrice >= h.costPrice ? 'rx-price-pill-up' : 'rx-price-pill-down'}">${fmtPrice(h.currentPrice)}</span>
                     <span class="text-xs text-[var(--muted-foreground)] num truncate">${fmtQty(h.qty)} ${escapeHtml(h.symbol)}</span>
                   </div>
-                  <div class="flex items-center gap-2 text-xs text-[var(--muted-foreground)] num mt-1 flex-wrap">
+                  <div class="flex items-center gap-1.5 text-xs text-[var(--muted-foreground)] num mt-0.5 truncate">
                     <span>Avg ${fmtPrice(h.costPrice)}</span>
                     <span>·</span>
                     <span class="mask-val" style="color:${pctColor};">${fmtSignedUsd(h.profit)}</span>
-                    ${(armed3x || armed5x || armed10x || armed20x || customCount > 0) ? `
-                      <span class="inline-flex items-center gap-1 flex-wrap">
-                        ${armed3x ? `<span class="px-1.5 rounded-full badge-pri text-[11px]">3x</span>` : ''}
-                        ${armed5x ? `<span class="px-1.5 rounded-full badge-up text-[11px]">5x</span>` : ''}
-                        ${armed10x ? `<span class="px-1.5 rounded-full badge-warn text-[11px]">10x</span>` : ''}
-                        ${armed20x ? `<span class="px-1.5 rounded-full badge-pri text-[11px]">20x</span>` : ''}
-                        ${customCount > 0 ? `<span class="px-1.5 rounded-full badge-muted text-[11px]">+${customCount}</span>` : ''}
-                      </span>
-                    ` : ''}
                   </div>
                 </div>
               </div>
@@ -3463,9 +3505,9 @@
               <div class="text-right shrink-0 num">
                 <div class="font-semibold text-[15px] text-[var(--foreground)] mask-val">${fmtUsd(h.currentValue)}</div>
                 <div class="text-xs font-semibold mt-0.5" style="color:${pctColor};">${fmtRxPct(h.pnlPct)}</div>
-                <a href="${escapeHtml(intel.website)}" target="_blank" rel="noopener noreferrer" data-stop-row="true" class="inline-block text-[11px] text-[var(--muted-foreground)] hover:text-[var(--foreground)] mt-0.5 no-underline">
-                  ${escapeHtml(intel.domain)} ↗
-                </a>
+                ${hasC24
+                  ? `<div class="text-[11px] mt-0.5" style="color:${c24 >= 0 ? 'var(--success)' : 'var(--error)'}; opacity:0.85;">24h ${fmtRxPct(c24)}</div>`
+                  : `<div class="text-[11px] text-[var(--muted-foreground)] mt-0.5">${escapeHtml(h.symbol)}</div>`}
               </div>
             </div>
           `;
@@ -4864,6 +4906,7 @@
         document.getElementById('view-intel').classList.toggle('hidden', nav !== 'intel');
         if (nav === 'growth') { const s = getSortedComputedHoldings(); renderGrowthView(s, getPctRankMap(s)); }
         if (nav === 'news') renderNewsHubView(false);
+        syncScrollChrome();
       }
 
       function openMobileDetailModal(coinId) {
@@ -4874,13 +4917,18 @@
         avgCostUnlocked = false;
         mobileDetailOpen = true;
         document.getElementById('modal-detail').classList.remove('hidden');
+        syncScrollChrome();
         renderAll(false);
         requestAnimationFrame(() => {
           const mc = document.querySelector('#mobile-detail-content [data-price-canvas]');
           if (mc && mc.isConnected) hydrateCanvasChart(mc);
         });
       }
-      function closeMobileDetailModal() { mobileDetailOpen = false; document.getElementById('modal-detail').classList.add('hidden'); }
+      function closeMobileDetailModal() {
+        mobileDetailOpen = false;
+        document.getElementById('modal-detail').classList.add('hidden');
+        syncScrollChrome();
+      }
 
       // Add New Coin Modal + Live CoinGecko Search
       function openAddCoinModal() {
@@ -6101,12 +6149,32 @@
         });
       }
 
+      function syncScrollChrome() {
+        const y = window.scrollY || document.documentElement.scrollTop || 0;
+        const miniBar = document.getElementById('sticky-mini-total');
+        if (miniBar) {
+          const showMini = activeNav === 'home' && !mobileDetailOpen && state.holdings.length > 0 && y > 185;
+          miniBar.classList.toggle('hidden', !showMini);
+        }
+        const topBtn = document.getElementById('btn-scroll-top');
+        if (topBtn) {
+          const showTop = !mobileDetailOpen && y > 280;
+          topBtn.classList.toggle('hidden', !showTop);
+        }
+      }
+      const scrollToTopSmooth = () => {
+        try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (_) { window.scrollTo(0, 0); }
+      };
+      document.getElementById('btn-scroll-top')?.addEventListener('click', scrollToTopSmooth);
+      document.getElementById('sticky-mini-total')?.addEventListener('click', scrollToTopSmooth);
+
       document.addEventListener('click', (e) => {
         if (!e.target.closest('#rx-floating-dd-menu') && !e.target.closest('[data-rx-dd-for]')) {
           closeAllCustomDropdowns();
         }
       });
       window.addEventListener('scroll', (e) => {
+        syncScrollChrome();
         if (floatingDdMenu && !floatingDdMenu.classList.contains('hidden') && !floatingDdMenu.contains(e.target)) {
           closeAllCustomDropdowns();
         }
@@ -6114,6 +6182,7 @@
 
       window.addEventListener('resize', () => {
         closeAllCustomDropdowns();
+        syncScrollChrome();
         if (activeNav === 'growth') { const s = getSortedComputedHoldings(); drawGrowthChart([...s].sort((a, b) => b.costBasis - a.costBasis).slice(0, 10)); }
         document.querySelectorAll('[data-price-canvas]').forEach((c) => {
           if (c.offsetParent !== null || (mobileDetailOpen && c.closest('#mobile-detail-content'))) hydrateCanvasChart(c);
@@ -6145,6 +6214,7 @@
       syncBackupDirtyUi();
       initCustomDropdowns();
       renderAll(false);
+      syncScrollChrome();
       refreshFxRates(false);
       syncLivePrices(true);
       refreshBtcEthMiniCharts(true);
