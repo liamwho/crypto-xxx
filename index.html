@@ -58,7 +58,7 @@
     body {
       margin: 0;
       padding: 0;
-      padding-bottom: calc(5.2rem + env(safe-area-inset-bottom));
+      padding-bottom: calc(4.6rem + env(safe-area-inset-bottom));
       background-color: var(--background);
       color: var(--foreground);
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", Roboto, sans-serif;
@@ -320,7 +320,7 @@
     }
   </style>
 </head>
-<body class="rx-ambient min-h-screen pb-36">
+<body class="rx-ambient min-h-screen">
   <!-- ALWAYS-VISIBLE PINNED REVOLUT X TOP HEADER BAR -->
   <header id="rx-pinned-header" class="rx-pinned-header">
     <div class="max-w-6xl mx-auto px-3 sm:px-5 py-2.5 flex items-center gap-2 sm:gap-2.5">
@@ -354,18 +354,19 @@
     </div>
 
     <!-- Sticky Mini Total Strip (Shown automatically when scrolled past Home hero) -->
-    <button id="sticky-mini-total" type="button" class="hidden w-full border-t border-[color-mix(in_srgb,var(--foreground)_7%,transparent)] text-left" title="Tap to jump to top">
-      <div class="max-w-6xl mx-auto px-3.5 sm:px-5 py-1.5 flex items-center justify-between gap-2 text-xs num">
-        <div class="flex items-center gap-1.5 min-w-0">
-          <span id="mini-total-val" class="font-bold text-[var(--foreground)] mask-val truncate">$0.00</span>
-          <span id="mini-total-count" class="text-[11px] text-[var(--muted-foreground)] shrink-0"></span>
-        </div>
-        <div class="flex items-center gap-2 shrink-0">
-          <span id="mini-total-pnl" class="font-semibold"></span>
-          <span id="mini-total-24h" class="hidden font-semibold"></span>
-        </div>
+    <div id="sticky-mini-total" class="hidden w-full border-t border-[color-mix(in_srgb,var(--foreground)_7%,transparent)]">
+      <div class="max-w-6xl mx-auto px-3 sm:px-5 py-1.5 flex items-center justify-between gap-2 text-xs num">
+        <button id="btn-mini-total-jump" type="button" class="flex items-center gap-1.5 min-w-0 flex-1 text-left" title="Tap to jump to top">
+          <span id="mini-total-val" class="font-bold text-[var(--foreground)] mask-val shrink-0">$0.00</span>
+          <span id="mini-total-pnl" class="font-semibold shrink-0"></span>
+          <span id="mini-total-24h" class="hidden font-semibold truncate"></span>
+        </button>
+        <button id="btn-mini-sort" type="button" class="rx-glass-btn rounded-full px-2.5 py-0.5 text-[11px] font-semibold inline-flex items-center gap-1 shrink-0" aria-haspopup="menu" aria-expanded="false" aria-controls="sort-dropdown-menu" title="Change sort order">
+          <span id="mini-sort-label">% Profit</span>
+          <span class="opacity-70 text-[10px]" aria-hidden="true">▾</span>
+        </button>
       </div>
-    </button>
+    </div>
   </header>
 
   <div id="app" class="rx-app-offset max-w-6xl mx-auto px-3 sm:px-5 space-y-3.5">
@@ -495,6 +496,12 @@
               </button>
               <button type="button" role="menuitemradio" class="rx-pill w-full rounded-xl px-3 py-2 text-xs font-semibold flex items-center justify-between gap-2 text-left" data-sort-opt="pct_asc" data-active="false">
                 <span>% Loss</span><span class="sort-check text-[11px] hidden">✓</span>
+              </button>
+              <button type="button" role="menuitemradio" class="rx-pill w-full rounded-xl px-3 py-2 text-xs font-semibold flex items-center justify-between gap-2 text-left" data-sort-opt="c24_desc" data-active="false">
+                <span>24h Best</span><span class="sort-check text-[11px] hidden">✓</span>
+              </button>
+              <button type="button" role="menuitemradio" class="rx-pill w-full rounded-xl px-3 py-2 text-xs font-semibold flex items-center justify-between gap-2 text-left" data-sort-opt="c24_asc" data-active="false">
+                <span>24h Worst</span><span class="sort-check text-[11px] hidden">✓</span>
               </button>
               <button type="button" role="menuitemradio" class="rx-pill w-full rounded-xl px-3 py-2 text-xs font-semibold flex items-center justify-between gap-2 text-left" data-sort-opt="usd_profit_desc" data-active="false">
                 <span>$ Profit</span><span class="sort-check text-[11px] hidden">✓</span>
@@ -3014,11 +3021,45 @@
         };
       }
 
+      const SORT_LABELS = {
+        pct_desc: '% Profit',
+        pct_asc: '% Loss',
+        c24_desc: '24h Best',
+        c24_asc: '24h Worst',
+        usd_profit_desc: '$ Profit',
+        usd_loss_desc: '$ Loss',
+        val_desc: '$ High',
+        val_asc: '$ Low',
+        alpha_asc: 'A – Z'
+      };
+
+      function getHoldingChange24h(h) {
+        if (typeof h.change24h === 'number' && Number.isFinite(h.change24h)) return h.change24h;
+        const v = lastLivePricesMap[String(h.cgId || h.id).toLowerCase()]?.usd_24h_change;
+        return (typeof v === 'number' && Number.isFinite(v)) ? v : null;
+      }
+
       function getSortedComputedHoldings() {
         const list = state.holdings.map(computeHolding);
         list.sort((a, b) => {
           switch (portfolioSort) {
             case 'pct_asc':         return (a.pnlPct - b.pnlPct) || (b.currentValue - a.currentValue);
+            case 'c24_desc': {
+              const ca = getHoldingChange24h(a);
+              const cb = getHoldingChange24h(b);
+              if (ca === null && cb === null) return b.pnlPct - a.pnlPct;
+              if (ca === null) return 1;
+              if (cb === null) return -1;
+              return (cb - ca) || (b.currentValue - a.currentValue);
+            }
+            case 'c24_asc': {
+              const ca = getHoldingChange24h(a);
+              const cb = getHoldingChange24h(b);
+              if (ca === null && cb === null) return a.pnlPct - b.pnlPct;
+              if (ca === null) return 1;
+              if (cb === null) return -1;
+              return (ca - cb) || (b.currentValue - a.currentValue);
+            }
             case 'usd_profit_desc': return (b.profit - a.profit) || (b.pnlPct - a.pnlPct);
             case 'usd_loss_desc':   return (a.profit - b.profit) || (a.pnlPct - b.pnlPct);
             case 'val_desc':        return (b.currentValue - a.currentValue) || (b.pnlPct - a.pnlPct);
@@ -3404,17 +3445,11 @@
         }
 
         document.getElementById('dock-alerts-label').textContent = triggeredUnacked.length > 0 ? `Alerts (${triggeredUnacked.length})` : 'Alerts';
-        const SORT_LABELS = {
-          pct_desc: '% Profit',
-          pct_asc: '% Loss',
-          usd_profit_desc: '$ Profit',
-          usd_loss_desc: '$ Loss',
-          val_desc: '$ High',
-          val_asc: '$ Low',
-          alpha_asc: 'A – Z'
-        };
+        const activeSortText = SORT_LABELS[portfolioSort] || '% Profit';
         const sortLbl = document.getElementById('portfolio-sort-label');
-        if (sortLbl) sortLbl.textContent = SORT_LABELS[portfolioSort] || '% Profit';
+        if (sortLbl) sortLbl.textContent = activeSortText;
+        const miniSortLbl = document.getElementById('mini-sort-label');
+        if (miniSortLbl) miniSortLbl.textContent = activeSortText;
         document.querySelectorAll('[data-sort-opt]').forEach((btn) => {
           const on = btn.dataset.sortOpt === portfolioSort;
           btn.setAttribute('data-active', on ? 'true' : 'false');
@@ -3462,9 +3497,12 @@
         const hasAny = sortedHoldings.length > 0;
         document.getElementById('rx-vault-setup').classList.toggle('hidden', hasAny);
         document.getElementById('rx-holdings-empty').classList.toggle('hidden', !hasAny || filtered.length > 0);
+        const sortFooterLbl = SORT_LABELS[portfolioSort] || '% Profit';
         document.getElementById('sheet-footer-count').textContent = hasAny
-          ? `${filtered.length} of ${sortedHoldings.length} assets · Auto-ranked by % profit`
+          ? `${filtered.length} of ${sortedHoldings.length} assets · Sorted by ${sortFooterLbl}`
           : 'Private device vault · 0 assets loaded';
+
+        const bellSvg = `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>`;
 
         document.getElementById('rx-holdings-list').innerHTML = filtered.map((h) => {
           const rank = rankMap[h.id];
@@ -3473,10 +3511,8 @@
           const armedCoinCount = cAlerts.filter((a) => a.active).length;
           const pctColor = h.pnlPct >= 0 ? 'var(--success)' : 'var(--error)';
           const isSel = h.id === selectedCoinId;
-          const c24 = (typeof h.change24h === 'number' && Number.isFinite(h.change24h))
-            ? h.change24h
-            : lastLivePricesMap[String(h.cgId || h.id).toLowerCase()]?.usd_24h_change;
-          const hasC24 = typeof c24 === 'number' && Number.isFinite(c24) && !simulatorMode;
+          const c24 = getHoldingChange24h(h);
+          const hasC24 = c24 !== null && !simulatorMode;
 
           return `
             <div class="rx-row px-3.5 py-2.5 flex items-center justify-between gap-2.5 cursor-pointer" data-select-coin="${escapeHtml(h.id)}" data-selected="${isSel ? 'true' : 'false'}">
@@ -3487,8 +3523,10 @@
                     <span class="font-semibold text-[15px] text-[var(--foreground)] truncate">${escapeHtml(h.name)}</span>
                     <span class="num text-[11px] font-medium px-1.5 rounded-full badge-muted shrink-0">#${rank}</span>
                     ${hasHit
-                      ? `<span class="text-[11px] font-semibold px-1.5 rounded-full badge-warn shrink-0">Hit</span>`
-                      : (armedCoinCount > 0 ? `<span class="num text-[11px] font-medium px-1.5 rounded-full badge-pri shrink-0" title="${armedCoinCount} active alerts">🔔${armedCoinCount}</span>` : '')}
+                      ? `<button type="button" data-open-coin-alerts="${escapeHtml(h.id)}" data-stop-row="true" class="inline-flex items-center gap-0.5 text-[11px] font-semibold px-1.5 py-0.5 rounded-full badge-warn shrink-0 leading-none" title="View triggered alerts for ${escapeHtml(h.symbol)}">${bellSvg}<span>Hit</span></button>`
+                      : (armedCoinCount > 0
+                        ? `<button type="button" data-open-coin-alerts="${escapeHtml(h.id)}" data-stop-row="true" class="inline-flex items-center gap-0.5 num text-[11px] font-semibold px-1.5 py-0.5 rounded-full badge-pri shrink-0 leading-none" title="View ${armedCoinCount} alerts for ${escapeHtml(h.symbol)}">${bellSvg}<span>${armedCoinCount}</span></button>`
+                        : '')}
                   </div>
                   <div class="flex items-center gap-1.5 mt-0.5 flex-wrap">
                     <span class="num text-xs font-bold px-2 py-0.5 rounded-lg ${h.currentPrice >= h.costPrice ? 'rx-price-pill-up' : 'rx-price-pill-down'}">${fmtPrice(h.currentPrice)}</span>
@@ -5584,33 +5622,37 @@
         if (state.soundEnabled) playChime();
       });
       document.getElementById('rx-search').addEventListener('input', (e) => { if (mobileDetailOpen) closeMobileDetailModal(); searchQuery = e.target.value; renderAll(false); });
+      let activeSortAnchor = null;
       const closeSortModal = () => {
         const menu = document.getElementById('sort-dropdown-menu');
         const btn = document.getElementById('btn-portfolio-sort');
+        const miniBtn = document.getElementById('btn-mini-sort');
         if (menu) menu.classList.add('hidden');
         if (btn) btn.setAttribute('aria-expanded', 'false');
+        if (miniBtn) miniBtn.setAttribute('aria-expanded', 'false');
+        activeSortAnchor = null;
       };
-      document.getElementById('btn-portfolio-sort').addEventListener('click', (e) => {
-        e.stopPropagation();
+      const toggleSortMenuFor = (anchorBtn) => {
         closeAllCustomDropdowns();
         const menu = document.getElementById('sort-dropdown-menu');
-        const btn = document.getElementById('btn-portfolio-sort');
-        if (!menu || !btn) return;
-        const willOpen = menu.classList.contains('hidden');
-        if (!willOpen) { closeSortModal(); return; }
+        if (!menu || !anchorBtn) return;
+        const alreadyOpenForSame = !menu.classList.contains('hidden') && activeSortAnchor === anchorBtn;
+        if (alreadyOpenForSame) { closeSortModal(); return; }
+        closeSortModal();
+        activeSortAnchor = anchorBtn;
         menu.classList.remove('hidden');
-        btn.setAttribute('aria-expanded', 'true');
-        const rect = btn.getBoundingClientRect();
+        anchorBtn.setAttribute('aria-expanded', 'true');
+        const rect = anchorBtn.getBoundingClientRect();
         const pad = 10;
         const vw = window.innerWidth;
         const vh = window.innerHeight;
         const mw = menu.offsetWidth || 176;
         const left = Math.max(pad, Math.min(rect.right - mw, vw - mw - pad));
-        const spaceBelow = vh - rect.bottom - 92; // stay clear of floating bottom dock
+        const spaceBelow = vh - rect.bottom - 72; // stay clear of docked bottom bar
         const spaceAbove = rect.top - 72;         // stay clear of pinned LW header
         const openUp = spaceBelow < 230 && spaceAbove > spaceBelow;
         menu.style.left = `${left}px`;
-        menu.style.maxHeight = `${Math.max(150, Math.min(310, openUp ? spaceAbove : Math.max(spaceBelow, vh - rect.bottom - pad)))}px`;
+        menu.style.maxHeight = `${Math.max(160, Math.min(360, openUp ? spaceAbove : Math.max(spaceBelow, vh - rect.bottom - pad)))}px`;
         if (openUp) {
           menu.style.top = 'auto';
           menu.style.bottom = `${vh - rect.top + 6}px`;
@@ -5618,9 +5660,19 @@
           menu.style.bottom = 'auto';
           menu.style.top = `${rect.bottom + 6}px`;
         }
+      };
+      document.getElementById('btn-portfolio-sort').addEventListener('click', (e) => {
+        e.stopPropagation();
+        toggleSortMenuFor(e.currentTarget);
+      });
+      document.getElementById('btn-mini-sort')?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        toggleSortMenuFor(e.currentTarget);
       });
       document.addEventListener('click', (e) => {
-        if (!e.target.closest('#portfolio-sort-wrap')) closeSortModal();
+        if (!e.target.closest('#portfolio-sort-wrap') && !e.target.closest('#btn-mini-sort') && !e.target.closest('#sort-dropdown-menu')) {
+          closeSortModal();
+        }
       });
       document.querySelectorAll('[data-sort-opt]').forEach((btn) => btn.addEventListener('click', (e) => {
         e.stopPropagation();
@@ -5996,6 +6048,21 @@
           }
           return;
         }
+        const openCoinAlertsBtn = e.target.closest('[data-open-coin-alerts]');
+        if (openCoinAlertsBtn) {
+          e.stopPropagation();
+          const cid = openCoinAlertsBtn.dataset.openCoinAlerts;
+          alertCoinFilter = cid || 'ALL';
+          alertFilter = 'all';
+          document.querySelectorAll('[data-afilter]').forEach((b) => b.setAttribute('data-active', b.dataset.afilter === 'all' ? 'true' : 'false'));
+          switchNav('alerts');
+          renderAll(false);
+          const sel = document.getElementById('filter-alert-coin');
+          if (sel && [...sel.options].some((o) => o.value === alertCoinFilter)) sel.value = alertCoinFilter;
+          syncAllCustomDropdowns();
+          window.scrollTo(0, 0);
+          return;
+        }
         const openModalCoin = e.target.closest('[data-open-modal-coin]');
         if (openModalCoin) { openMobileDetailModal(openModalCoin.dataset.openModalCoin); return; }
         if (e.target.closest('[data-stop-row="true"]')) return;
@@ -6166,7 +6233,7 @@
         try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (_) { window.scrollTo(0, 0); }
       };
       document.getElementById('btn-scroll-top')?.addEventListener('click', scrollToTopSmooth);
-      document.getElementById('sticky-mini-total')?.addEventListener('click', scrollToTopSmooth);
+      document.getElementById('btn-mini-total-jump')?.addEventListener('click', scrollToTopSmooth);
 
       document.addEventListener('click', (e) => {
         if (!e.target.closest('#rx-floating-dd-menu') && !e.target.closest('[data-rx-dd-for]')) {
