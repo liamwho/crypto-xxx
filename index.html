@@ -361,10 +361,13 @@
           <span id="mini-total-pnl" class="font-semibold shrink-0"></span>
           <span id="mini-total-24h" class="hidden font-semibold truncate"></span>
         </button>
-        <button id="btn-mini-sort" type="button" class="rx-glass-btn rounded-full px-2.5 py-0.5 text-[11px] font-semibold inline-flex items-center gap-1 shrink-0" aria-haspopup="menu" aria-expanded="false" aria-controls="sort-dropdown-menu" title="Change sort order">
-          <span id="mini-sort-label">% Profit</span>
-          <span class="opacity-70 text-[10px]" aria-hidden="true">▾</span>
-        </button>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="btn-mini-sort" type="button" class="rx-glass-btn rounded-full px-2.5 py-0.5 text-[11px] font-semibold inline-flex items-center gap-1 shrink-0" aria-haspopup="menu" aria-expanded="false" aria-controls="sort-dropdown-menu" title="Change sort order">
+            <span id="mini-sort-label">% Profit</span>
+            <span class="opacity-70 text-[10px]" aria-hidden="true">▾</span>
+          </button>
+          <button id="btn-mini-top" type="button" class="rx-glass-btn w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold shrink-0" aria-label="Scroll back to top" title="Back to top">↑</button>
+        </div>
       </div>
     </div>
   </header>
@@ -6219,13 +6222,12 @@
       function syncScrollChrome() {
         const y = window.scrollY || document.documentElement.scrollTop || 0;
         const miniBar = document.getElementById('sticky-mini-total');
-        if (miniBar) {
-          const showMini = activeNav === 'home' && !mobileDetailOpen && state.holdings.length > 0 && y > 185;
-          miniBar.classList.toggle('hidden', !showMini);
-        }
+        const showMini = Boolean(miniBar && activeNav === 'home' && !mobileDetailOpen && state.holdings.length > 0 && y > 185);
+        if (miniBar) miniBar.classList.toggle('hidden', !showMini);
         const topBtn = document.getElementById('btn-scroll-top');
         if (topBtn) {
-          const showTop = !mobileDetailOpen && y > 280;
+          // On Home, the ↑ button lives inside the sticky mini bar so it never covers + Add Coin
+          const showTop = !mobileDetailOpen && !showMini && y > 280;
           topBtn.classList.toggle('hidden', !showTop);
         }
       }
@@ -6234,6 +6236,7 @@
       };
       document.getElementById('btn-scroll-top')?.addEventListener('click', scrollToTopSmooth);
       document.getElementById('btn-mini-total-jump')?.addEventListener('click', scrollToTopSmooth);
+      document.getElementById('btn-mini-top')?.addEventListener('click', scrollToTopSmooth);
 
       document.addEventListener('click', (e) => {
         if (!e.target.closest('#rx-floating-dd-menu') && !e.target.closest('[data-rx-dd-for]')) {
